@@ -155,12 +155,26 @@ Activate it on Windows PowerShell:
 ### 3. Install dependencies
 
 ```bash
-pip install pandas numpy scikit-learn matplotlib
+pip install -r requirements.txt
 ```
 
-### 4. Run the project
+### 4. Run the Advanced NeuroDiab Pro UI
 
-The committed repository should include the corresponding training or prediction script before an execution command is provided. Once that script is committed, add its exact filename and command here.
+Launch the high-tech clinical decision support & research dashboard:
+
+```bash
+streamlit run app.py
+```
+*(or run directly from `NeuroDiab_Review1_Code_Graphs/` via `streamlit run NeuroDiab_Review1_Code_Graphs/app.py`)*
+
+### 5. Features of the Advanced NeuroDiab Pro Suite:
+- **Clinical Categorized Intake:** Grouped into Demographics, Glycemic Triad, Neuromuscular signs, and Dermatological markers with instant medical tooltips.
+- **One-Click Presets:** Rapidly simulate High-Risk Symptomatic, Healthy Asymptomatic, Atypical Female, or Senior Neuropathy patient profiles.
+- **Interactive Plotly Gauge & Radial Risk Dial:** Calibrated percentage probability with normal, moderate, and elevated risk bands.
+- **Patient Symptom Radar (Spider Chart):** 9-axis clinical footprint mapped against true UCI positive/negative cohort baselines.
+- **Multi-Model Consensus Engine:** Simultaneous evaluation across 6 algorithms (ANN, Random Forest, SVM, KNN, Logistic Regression, Decision Tree).
+- **Academic Benchmark Hub:** Interactive leaderboard, training convergence curves, ROC curves, and confusion matrices.
+- **Batch Screening & EHR Export:** Upload patient registry CSVs for instant cohort screening and download structured JSON/CSV reports.
 
 ## 🔬 Future Enhancements
 
