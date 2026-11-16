@@ -1,7 +1,5 @@
-"""NeuroDiab — Early Diabetes Risk Assessment & Health Companion.
-Developed by Student Researchers at SRM Institute of Science and Technology, Tiruchirappalli.
-Department of Computer Science and Engineering (Artificial Intelligence and Machine Learning).
-Team Members: Jaya Ruban P & Anbu Chelvan KR | Project Guide: Dr. Bhuvaneshwari Amma.
+"""NeuroDiab — Early Diabetes Risk Assessment & Screening System.
+Powered by Artificial Neural Networks (ANN) on the UCI Early Stage Diabetes Dataset.
 """
 
 from pathlib import Path
@@ -507,28 +505,22 @@ def run_single_patient(model, patient_dict):
 # -----------------------------------------------------------------------------
 st.markdown("""
 <div class="warm-header">
-    <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem;">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.2rem;">
         <div>
             <div class="warm-title">
                 <span>🩺 NeuroDiab</span>
-                <span class="warm-badge">Health Research Prototype</span>
+                <span class="warm-badge">Early Risk Screening</span>
             </div>
-            <div class="warm-subtitle">
-                An early diabetes risk assessment tool powered by Artificial Neural Networks.
-                Designed to help individuals and caregivers recognize subtle early symptoms and have informed conversations with their doctors.
+            <div class="warm-subtitle" style="margin-bottom: 0;">
+                An intelligent early diabetes risk assessment platform powered by Artificial Neural Networks.
+                Identify subtle early symptoms, assess risk probability, and get actionable health guidance.
             </div>
         </div>
-        <div style="background: rgba(255,255,255,0.15); padding: 0.9rem 1.4rem; border-radius: 14px; border: 1px solid rgba(255,255,255,0.3); text-align: right;">
-            <div style="font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; color: #ccfbf1;">Research Laboratory</div>
-            <div style="font-size: 1.15rem; font-weight: 800; color: #ffffff;">SRM IST Tiruchirappalli</div>
-            <div style="font-size: 0.74rem; color: #f0fdf4; font-weight: 600;">Dept. of CSE (AI & ML)</div>
+        <div style="background: rgba(255,255,255,0.12); padding: 0.8rem 1.4rem; border-radius: 14px; border: 1px solid rgba(255,255,255,0.25); text-align: right;">
+            <div style="font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; color: #ccfbf1;">Primary Classifier</div>
+            <div style="font-size: 1.15rem; font-weight: 800; color: #ffffff;">Neural Network (ANN)</div>
+            <div style="font-size: 0.74rem; color: #86efac; font-weight: 600;">● Sensitivity: 95.3% • 5-Fold CV: 90.6%</div>
         </div>
-    </div>
-    <div class="warm-meta">
-        <span>👨‍🎓 <b>Student Researchers:</b> Jaya Ruban P & Anbu Chelvan KR</span>
-        <span>👩‍🏫 <b>Faculty Guide:</b> Dr. Bhuvaneshwari Amma, ASP/AIML</span>
-        <span>📊 <b>Grounding:</b> UCI Early Stage Diabetes Dataset (520 Patients)</span>
-        <span>🧠 <b>Architecture:</b> Multi-Layer Perceptron (32–16 ReLU, Adam)</span>
     </div>
 </div>
 """, unsafe_allow_html=True)
@@ -538,9 +530,9 @@ st.markdown("""
 # -----------------------------------------------------------------------------
 NAV_OPTIONS = [
     "🩺 Symptom Checker",
-    "📊 Model Accuracy & Research (SVM, Random Forest, ANN)",
+    "📊 Model Performance & Benchmarks",
     "📁 Test Multiple Patients (Batch CSV)",
-    "💡 About the Project & Student Team"
+    "💡 How It Works"
 ]
 
 current_nav_index = 0
@@ -704,7 +696,7 @@ if st.session_state["nav_page"] == "🩺 Symptom Checker":
         st.button(
             "📊 Compare with Other Models (SVM, Random Forest)",
             on_click=nav_to,
-            args=("📊 Model Accuracy & Research (SVM, Random Forest, ANN)",),
+            args=("📊 Model Performance & Benchmarks",),
             use_container_width=True,
             help="Touch to view test accuracy, ROC curves, and confusion matrices"
         )
@@ -916,7 +908,7 @@ if st.session_state["nav_page"] == "🩺 Symptom Checker":
                 <div style="display: flex; justify-content: space-between; border-bottom: 2px solid #cbd5e1; padding-bottom: 0.8rem; margin-bottom: 1rem;">
                     <div>
                         <div style="font-size: 1.3rem; font-weight: 800; color: #0f172a;">NeuroDiab Health Assessment Report</div>
-                        <div style="font-size: 0.85rem; color: #64748b;">Academic Research Demonstration • SRM IST Tiruchirappalli</div>
+                        <div style="font-size: 0.85rem; color: #64748b;">Early Diabetes Symptom Evaluation Summary</div>
                     </div>
                     <div style="text-align: right; font-size: 0.85rem; color: #64748b;">
                         <b>Date:</b> {time.strftime('%Y-%m-%d %H:%M')}<br>
@@ -940,7 +932,7 @@ if st.session_state["nav_page"] == "🩺 Symptom Checker":
                 </div>
 
                 <div style="font-size: 0.75rem; color: #94a3b8; font-style: italic;">
-                    Notice: This document is an academic demonstration developed for research purposes at SRM IST and is not a medical diagnosis. Always rely on laboratory blood tests and professional clinical advice.
+                    Notice: This document is an automated preliminary risk assessment and is not a medical diagnosis. Always consult a certified healthcare professional and undergo laboratory testing.
                 </div>
             </div>
             """, unsafe_allow_html=True)
@@ -948,8 +940,6 @@ if st.session_state["nav_page"] == "🩺 Symptom Checker":
         # Download Report Buttons
         doc_summary_text = f"""NEURODIAB HEALTH ASSESSMENT SUMMARY
 Date: {time.strftime('%Y-%m-%d %H:%M')}
-Institution: SRM Institute of Science and Technology, Tiruchirappalli
-Department: Computer Science and Engineering (AI & ML)
 
 PATIENT PROFILE:
 - Age: {current_patient['Age']}
@@ -969,7 +959,7 @@ RECOMMENDED LAB TESTS TO DISCUSS WITH A PHYSICIAN:
 2. Glycated Hemoglobin (HbA1c)
 3. Oral Glucose Tolerance Test (OGTT)
 
-DISCLAIMER: Educational and academic research prototype only. Not a medical diagnosis.
+DISCLAIMER: Preliminary screening assessment only. Not a medical diagnosis.
 """
         d_col1, d_col2 = st.columns([2, 5])
         with d_col1:
@@ -986,12 +976,12 @@ DISCLAIMER: Educational and academic research prototype only. Not a medical diag
 # =============================================================================
 # WORKSPACE 2: MODEL ACCURACY & ACADEMIC BENCHMARKS
 # =============================================================================
-elif st.session_state["nav_page"] == "📊 Model Accuracy & Research (SVM, Random Forest, ANN)":
-    st.markdown("### 📊 Model Comparison & Academic Performance Leaderboard")
+elif st.session_state["nav_page"] == "📊 Model Performance & Benchmarks":
+    st.markdown("### 📊 Model Performance & Comparative Benchmarks")
     st.markdown("""
-    In our research project at **SRM Institute of Science and Technology**, we trained and evaluated **6 machine learning and neural network architectures** on the **UCI Early Stage Diabetes Dataset** (520 patients).
+    Performance evaluation of **6 machine learning and neural network architectures** trained and tested on the **UCI Early Stage Diabetes Dataset** (520 patient records).
     
-    To avoid inflated scores from 269 duplicate questionnaire responses in the dataset, we used **Stratified Grouped 5-Fold Cross-Validation** to ensure duplicate records never appeared in both training and test folds.
+    To ensure valid, unbiased results, we applied **Stratified Grouped 5-Fold Cross-Validation** to prevent duplicate questionnaire records from crossing splits.
     """)
 
     # Load metrics from file or fallback
@@ -1216,55 +1206,50 @@ elif st.session_state["nav_page"] == "📁 Test Multiple Patients (Batch CSV)":
             st.dataframe(df_batch.head(50), use_container_width=True)
 
 # =============================================================================
-# WORKSPACE 4: ABOUT THE PROJECT & STUDENT TEAM
+# WORKSPACE 4: HOW IT WORKS & FAQ
 # =============================================================================
-elif st.session_state["nav_page"] == "💡 About the Project & Student Team":
-    st.markdown("### 💡 About the NeuroDiab Project")
+elif st.session_state["nav_page"] == "💡 How It Works":
+    st.markdown("### 💡 How the NeuroDiab Screening System Works")
 
     st.markdown("""
-    #### 🎓 Academic Origin & Research Team
-    **NeuroDiab** is an undergraduate academic research project carried out at:
-    - **Institution:** SRM Institute of Science and Technology, Tiruchirappalli
-    - **Department:** Computer Science and Engineering — Artificial Intelligence and Machine Learning (CSE - AI & ML)
-    - **Student Researchers:**
-      - **Jaya Ruban P**
-      - **Anbu Chelvan KR**
-    - **Faculty Project Guide:** **Dr. Bhuvaneshwari Amma**, Associate Professor, Dept. of AIML
+    #### 🎯 Why Early Screening Matters
+    Diabetes often develops gradually over months or years. According to international health research, **over 40% of individuals with early-stage diabetes or prediabetes are unaware of their condition** because subtle symptoms like increased thirst, fatigue, or mild weight changes are often overlooked.
+
+    NeuroDiab analyzes symptom combinations using machine learning to help individuals identify early risk indicators and consult a physician promptly.
 
     ---
 
-    #### 🎯 The Problem We Addressed
-    Diabetes often develops gradually over months or years. According to international health studies, **over 40% of individuals with early-stage diabetes or prediabetes are unaware of their condition** because symptoms like increased thirst or mild fatigue are brushed off as normal daily stress.
-
-    By using questionnaire-based machine learning, we explored whether early symptoms can reliably stratify individuals who should be encouraged to undergo routine clinical blood tests (such as HbA1c).
-
-    ---
-
-    #### 🧠 How the Artificial Neural Network Works (In Simple Terms)
-    1. **Pre-processing:** Age is scaled, and each Yes/No response is encoded into numbers.
-    2. **Neural Layers:**
-       - **Hidden Layer 1 (32 Neurons):** Combines basic symptom combinations.
-       - **Hidden Layer 2 (16 Neurons):** Detects higher-order patterns (like frequent urination combined with thirst and sudden weight loss).
-    3. **Output:** A calibrated probability score between 0% and 100%.
+    #### 🧠 How the Artificial Neural Network (ANN) Works
+    1. **Pre-processing:** Continuous features (Age) are normalized using StandardScaler, and symptom responses are one-hot encoded without data leakage.
+    2. **Multi-Layer Perceptron (MLP) Architecture:**
+       - **Hidden Layer 1 (32 Neurons, ReLU activation):** Detects primary interactions between metabolic and physical symptoms.
+       - **Hidden Layer 2 (16 Neurons, ReLU activation):** Aggregates complex nonlinear patterns (such as polydipsia co-occurring with polyuria and sudden weight loss).
+    3. **Calibrated Probability Output:** Computes a continuous risk probability from 0% to 100%.
 
     ---
 
-    #### ⚠️ Ethical Note & Data Privacy
-    - The questionnaire responses entered into this interface are evaluated locally in memory.
-    - This prototype is strictly for research and academic demonstration. It does not replace medical diagnosis by certified healthcare professionals.
+    #### 🛡️ Validation & Reliability
+    - Trained on the **UCI Early Stage Diabetes Risk Prediction Dataset** (520 patient records).
+    - Utilized **Stratified Grouped 5-Fold Cross-Validation** to prevent identical duplicate records from crossing training and validation folds.
+    - Evaluated against 5 benchmark classifiers (Random Forest, SVM, KNN, Logistic Regression, Decision Tree).
+
+    ---
+
+    #### ⚠️ Privacy & Clinical Disclaimer
+    - Questionnaire responses entered into this interface are evaluated locally in memory and never stored or transmitted externally.
+    - This screening tool is an educational and preliminary risk aid. It does not replace medical diagnosis by certified healthcare professionals.
     """)
 
     st.markdown("---")
     st.button("⬅️ Try the Health Check Assessment", on_click=nav_to, args=("🩺 Symptom Checker",), type="primary")
 
 # -----------------------------------------------------------------------------
-# 7. Humanized Footer
+# 7. Clean Medical Footer
 # -----------------------------------------------------------------------------
 st.markdown("---")
 st.markdown("""
 <div style="font-size: 0.82rem; color: #64748b; text-align: center; padding: 1.2rem 0; line-height: 1.6;">
-    <b>NeuroDiab Health Project</b> • SRM Institute of Science and Technology, Tiruchirappalli<br>
-    Built with care by Jaya Ruban P & Anbu Chelvan KR • Guided by Dr. Bhuvaneshwari Amma<br>
-    <i>Educational research prototype only • Always consult a certified healthcare professional for medical diagnoses.</i>
+    <b>NeuroDiab</b> • Early Diabetes Risk Prediction System<br>
+    <i>Preliminary screening tool only • Always consult a certified healthcare professional for laboratory diagnostic confirmation.</i>
 </div>
 """, unsafe_allow_html=True)

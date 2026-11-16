@@ -187,20 +187,6 @@ streamlit run app.py
 
 These are planned enhancements and should not be considered completed unless implemented and evaluated.
 
-## 👥 Project Team
-
-**Project:** NEURODIAB — ANN-Based Diabetes Risk Prediction System
-
-**Institution:** SRM Institute of Science and Technology, Tiruchirappalli
-
-**Department:** Computer Science and Engineering — Artificial Intelligence and Machine Learning
-
-**Team Members:**
-- Jaya Ruban P
-- Anbu Chelvan KR
-
-**Project Guide:** Dr. Bhuvaneshwari Amma, ASP/AIML
-
 ## 📚 References
 
 1. UCI Machine Learning Repository, *Early Stage Diabetes Risk Prediction Dataset*. [Dataset page](https://archive.ics.uci.edu/dataset/529/early+stage+diabetes+risk+prediction+dataset).
