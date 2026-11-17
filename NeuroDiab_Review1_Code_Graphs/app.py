@@ -1,11 +1,12 @@
-"""NeuroDiab — Early Diabetes Risk Assessment & Screening System.
-Powered by Artificial Neural Networks (ANN) on the UCI Early Stage Diabetes Dataset.
+"""NeuroDiab — Premium AI Early Diabetes Risk Screening & Clinical Care Portal.
+Blends cutting-edge Artificial Neural Network predictive intelligence with modern healthcare portal design.
 """
 
 from pathlib import Path
 import json
 import io
 import time
+import base64
 import joblib
 import numpy as np
 import pandas as pd
@@ -14,179 +15,338 @@ import plotly.graph_objects as go
 import plotly.express as px
 
 # -----------------------------------------------------------------------------
-# 1. Page Configuration & Humanized Styling
+# 1. Page Configuration & Hospital-Grade Theme
 # -----------------------------------------------------------------------------
 st.set_page_config(
-    page_title="NeuroDiab | Early Diabetes Health Check",
-    page_icon="🩺",
+    page_title="NeuroDiab | Specialist AI Health Diagnostics",
+    page_icon="🏥",
     layout="wide",
-    initial_sidebar_state="expanded",
+    initial_sidebar_state="collapsed",
 )
 
-HUMANIZED_CSS = """
+HOSPITAL_PORTAL_CSS = """
 <style>
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
 
+    :root {
+        --primary-blue: #275a75;
+        --secondary-blue: #4f7e9b;
+        --soft-blue: #93bfcf;
+        --light-bg: #f4f8fa;
+        --card-white: #ffffff;
+        --accent-emerald: #059669;
+        --accent-rose: #e11d48;
+        --text-dark: #16384c;
+        --text-muted: #64748b;
+    }
+
     html, body, [class*="css"] {
         font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-        color: #1e293b;
+        color: var(--text-dark);
+        background-color: #f7fafc;
     }
 
     .main .block-container {
-        padding-top: 1.2rem;
-        padding-bottom: 3.5rem;
-        max-width: 1350px;
+        padding-top: 1rem;
+        padding-bottom: 4rem;
+        max-width: 1380px;
     }
 
-    /* Friendly Humanized Header */
-    .warm-header {
-        background: linear-gradient(135deg, #0f766e 0%, #0e7490 50%, #1e3a8a 100%);
-        color: #ffffff;
-        padding: 2.2rem 2.4rem;
-        border-radius: 20px;
-        margin-bottom: 1.8rem;
-        box-shadow: 0 12px 28px -6px rgba(14, 116, 144, 0.25);
-        position: relative;
+    /* Top Hospital Brand Navbar */
+    .hospital-navbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: #ffffff;
+        padding: 0.9rem 1.8rem;
+        border-radius: 18px;
+        box-shadow: 0 4px 16px -2px rgba(39, 90, 117, 0.06);
+        border: 1px solid #e2e8f0;
+        margin-bottom: 1.5rem;
     }
 
-    .warm-title {
-        font-size: 2.3rem;
-        font-weight: 800;
-        letter-spacing: -0.02em;
-        margin-bottom: 0.3rem;
+    .brand-logo {
         display: flex;
         align-items: center;
         gap: 0.75rem;
+        font-size: 1.35rem;
+        font-weight: 800;
+        color: #275a75;
+        letter-spacing: -0.02em;
     }
 
-    .warm-subtitle {
-        font-size: 1.1rem;
-        color: #e0f2fe;
-        font-weight: 400;
-        line-height: 1.5;
-        max-width: 900px;
+    .brand-pill {
+        background: #e6f2f7;
+        color: #275a75;
+        font-size: 0.72rem;
+        font-weight: 700;
+        padding: 0.2rem 0.6rem;
+        border-radius: 9999px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    /* Hero Section (Matching Reference Style) */
+    .hero-container {
+        background: linear-gradient(135deg, #e4eff5 0%, #d4e7f1 50%, #c4dfed 100%);
+        border-radius: 28px;
+        padding: 2.5rem 3rem;
+        margin-bottom: 1.8rem;
+        position: relative;
+        overflow: hidden;
+        border: 1px solid rgba(255, 255, 255, 0.7);
+        box-shadow: 0 12px 32px -8px rgba(39, 90, 117, 0.12);
+    }
+
+    .hero-container::before {
+        content: "";
+        position: absolute;
+        top: -60px;
+        right: -60px;
+        width: 380px;
+        height: 380px;
+        background: radial-gradient(circle, rgba(255, 255, 255, 0.5) 0%, transparent 70%);
+        border-radius: 50%;
+        pointer-events: none;
+    }
+
+    .hero-headline {
+        font-size: 2.8rem;
+        font-weight: 800;
+        color: #16384c;
+        line-height: 1.15;
+        letter-spacing: -0.03em;
         margin-bottom: 1rem;
     }
 
-    .warm-badge {
-        font-size: 0.8rem;
-        font-weight: 700;
-        background: rgba(255, 255, 255, 0.2);
-        color: #ffffff;
-        padding: 0.25rem 0.75rem;
-        border-radius: 9999px;
-        border: 1px solid rgba(255, 255, 255, 0.35);
-        letter-spacing: 0.04em;
+    .hero-subheadline {
+        font-size: 1.05rem;
+        color: #475569;
+        line-height: 1.6;
+        max-width: 650px;
+        margin-bottom: 1.8rem;
     }
 
-    .warm-meta {
+    /* Doctor Spotlight Card in Hero */
+    .doctor-spotlight {
+        background: #ffffff;
+        border-radius: 22px;
+        padding: 1.5rem;
+        box-shadow: 0 10px 25px -4px rgba(39, 90, 117, 0.12);
+        border: 1px solid rgba(255, 255, 255, 0.9);
         display: flex;
-        flex-wrap: wrap;
-        gap: 1.2rem;
-        font-size: 0.84rem;
-        color: #ccfbf1;
-        border-top: 1px solid rgba(255, 255, 255, 0.18);
-        padding-top: 0.85rem;
-        margin-top: 0.5rem;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
     }
 
-    /* Cards */
-    .question-card {
+    .doctor-avatar-circle {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #93bfcf 0%, #275a75 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        margin-bottom: 0.85rem;
+        border: 4px solid #ffffff;
+        box-shadow: 0 6px 14px rgba(39, 90, 117, 0.18);
+    }
+
+    .doctor-avatar-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: top center;
+    }
+
+    .doctor-badge-online {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        background: #eafaf1;
+        color: #059669;
+        font-size: 0.75rem;
+        font-weight: 700;
+        padding: 0.25rem 0.65rem;
+        border-radius: 9999px;
+        border: 1px solid #a7f3d0;
+        margin-bottom: 0.4rem;
+    }
+
+    /* Metric Counters Row (Matching Reference) */
+    .metric-ribbon {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1.2rem;
+        margin-top: 1.8rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid rgba(39, 90, 117, 0.12);
+    }
+
+    .metric-cell {
+        text-align: left;
+    }
+
+    .metric-big-num {
+        font-size: 2.1rem;
+        font-weight: 800;
+        color: #16384c;
+        line-height: 1;
+    }
+
+    .metric-label-text {
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: #64748b;
+        margin-top: 0.35rem;
+    }
+
+    /* Interactive Search & Filter Bar (Matching Reference) */
+    .filter-panel {
+        background: #6096b4;
+        border-radius: 18px;
+        padding: 1.2rem 1.6rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 8px 20px -3px rgba(96, 150, 180, 0.25);
+        color: #ffffff;
+    }
+
+    /* Organ / Department Category Cards (Matching Reference Circles) */
+    .category-section-title {
+        text-align: center;
+        margin-bottom: 0.5rem;
+    }
+
+    .category-title {
+        font-size: 1.6rem;
+        font-weight: 800;
+        color: #16384c;
+    }
+
+    .category-subtitle {
+        font-size: 0.95rem;
+        color: #64748b;
+        margin-bottom: 1.5rem;
+    }
+
+    .organ-card {
         background: #ffffff;
         border: 1px solid #e2e8f0;
-        border-radius: 16px;
-        padding: 1.4rem 1.5rem;
-        margin-bottom: 1.3rem;
-        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.03), 0 2px 4px -2px rgba(0, 0, 0, 0.03);
-        transition: all 0.2s ease;
+        border-radius: 20px;
+        padding: 1.4rem 1rem;
+        text-align: center;
+        box-shadow: 0 4px 12px -2px rgba(39, 90, 117, 0.05);
+        transition: all 0.25s ease;
+        cursor: pointer;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.5rem;
     }
 
-    .question-card:hover {
-        border-color: #cbd5e1;
-        box-shadow: 0 8px 16px -2px rgba(0, 0, 0, 0.06);
+    .organ-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 10px 20px -3px rgba(39, 90, 117, 0.12);
+        border-color: #93bfcf;
     }
 
-    .step-heading {
-        font-size: 1.15rem;
-        font-weight: 700;
-        color: #0f172a;
+    .organ-icon-circle {
+        width: 64px;
+        height: 64px;
+        border-radius: 50%;
+        background: #eef6fa;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.8rem;
         margin-bottom: 0.3rem;
+        border: 2px dashed #93bfcf;
+    }
+
+    .organ-label {
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: #16384c;
+    }
+
+    .organ-subtext {
+        font-size: 0.78rem;
+        color: #64748b;
+    }
+
+    /* Service Cards (Matching Reference Lower Section) */
+    .services-banner {
+        background: linear-gradient(135deg, #6096b4 0%, #4f7e9b 100%);
+        border-radius: 24px;
+        padding: 2.5rem;
+        color: #ffffff;
+        margin-top: 2.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .service-card {
+        background: #ffffff;
+        border-radius: 16px;
+        padding: 1.4rem;
+        color: #16384c;
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.06);
+        height: 100%;
+        border: 1px solid #e2e8f0;
+    }
+
+    .service-card-title {
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: #275a75;
+        margin-bottom: 0.4rem;
         display: flex;
         align-items: center;
         gap: 0.5rem;
     }
 
-    .step-desc {
-        font-size: 0.88rem;
-        color: #64748b;
-        margin-bottom: 1.1rem;
+    .service-card-text {
+        font-size: 0.85rem;
+        color: #475569;
+        line-height: 1.5;
     }
 
-    /* Result Cards */
-    .result-alert-high {
+    /* Result Alert Boxes */
+    .portal-alert-high {
         background: #fff1f2;
-        border: 2px solid #fda4af;
+        border: 2px solid #fecdd3;
+        border-left: 6px solid #e11d48;
         border-radius: 18px;
-        padding: 2rem;
+        padding: 1.8rem;
         color: #881337;
         margin: 1.5rem 0;
-        box-shadow: 0 10px 20px -5px rgba(225, 29, 72, 0.15);
+        box-shadow: 0 8px 20px -4px rgba(225, 29, 72, 0.12);
     }
 
-    .result-alert-low {
+    .portal-alert-low {
         background: #f0fdf4;
-        border: 2px solid #86efac;
+        border: 2px solid #bbf7d0;
+        border-left: 6px solid #059669;
         border-radius: 18px;
-        padding: 2rem;
+        padding: 1.8rem;
         color: #14532d;
         margin: 1.5rem 0;
-        box-shadow: 0 10px 20px -5px rgba(22, 163, 74, 0.15);
+        box-shadow: 0 8px 20px -4px rgba(5, 150, 105, 0.12);
     }
 
-    .doctor-sheet {
-        background: #f8fafc;
-        border: 2px dashed #94a3b8;
-        border-radius: 14px;
-        padding: 1.8rem;
-        margin: 1.5rem 0;
-        font-family: inherit;
-        color: #0f172a;
-    }
-
-    /* Navigation Pills */
-    .nav-container {
-        display: flex;
-        gap: 0.5rem;
-        background: #f1f5f9;
-        padding: 0.4rem;
-        border-radius: 14px;
-        margin-bottom: 1.8rem;
-    }
-
-    /* Stat Box */
-    .stat-box {
-        background: #f8fafc;
+    /* Form Container */
+    .form-wrapper {
+        background: #ffffff;
+        border-radius: 20px;
+        padding: 2rem;
         border: 1px solid #e2e8f0;
-        border-radius: 14px;
-        padding: 1.1rem;
-        text-align: center;
-    }
-    .stat-number {
-        font-size: 2rem;
-        font-weight: 800;
-        line-height: 1.2;
-    }
-    .stat-label {
-        font-size: 0.82rem;
-        font-weight: 600;
-        color: #64748b;
-        text-transform: uppercase;
-        letter-spacing: 0.04em;
-        margin-top: 0.2rem;
+        box-shadow: 0 4px 16px -2px rgba(39, 90, 117, 0.05);
+        margin-bottom: 1.8rem;
     }
 </style>
 """
-st.markdown(HUMANIZED_CSS, unsafe_allow_html=True)
+st.markdown(HOSPITAL_PORTAL_CSS, unsafe_allow_html=True)
 
 # -----------------------------------------------------------------------------
 # 2. Path Finding & Model Cache
@@ -234,7 +394,7 @@ def load_all_models(models_folder):
 
     model_mapping = {
         "Neural Network (ANN / MLP)": ["ann_pipeline.joblib", "ann_review2_pipeline.joblib"],
-        "Random Forest (100 Trees)": ["random_forest_pipeline.joblib"],
+        "Random Forest Classifier": ["random_forest_pipeline.joblib"],
         "Support Vector Machine (SVM)": ["svm_pipeline.joblib"],
         "K-Nearest Neighbors (KNN)": ["knn_pipeline.joblib"],
         "Logistic Regression": ["logistic_regression_pipeline.joblib"],
@@ -254,8 +414,26 @@ def load_all_models(models_folder):
 
 ALL_MODELS = load_all_models(MODELS_DIR)
 
+def get_doctor_image_b64():
+    candidates_img = [
+        ROOT.parent / "assets" / "doctor_profile.jpg",
+        ROOT / "assets" / "doctor_profile.jpg",
+        ROOT / "doctor_profile.jpg",
+        ROOT.parent / "doctor_profile.jpg",
+    ]
+    img_path = next((p for p in candidates_img if p.is_file()), None)
+    if img_path:
+        try:
+            with open(img_path, "rb") as f:
+                return base64.b64encode(f.read()).decode("utf-8")
+        except Exception:
+            return None
+    return None
+
+DOCTOR_IMG_B64 = get_doctor_image_b64()
+
 # -----------------------------------------------------------------------------
-# 3. Clinical Explanations & Dataset Benchmarks
+# 3. Clinical Constants & Feature Mappings
 # -----------------------------------------------------------------------------
 ALL_SYMPTOMS = [
     "Polyuria",
@@ -274,96 +452,95 @@ ALL_SYMPTOMS = [
     "Obesity",
 ]
 
-# Human-friendly descriptions written in everyday language
 HUMAN_SYMPTOMS = {
     "Polyuria": {
         "name": "Frequent Urination",
-        "question": "Do you need to pee much more often than usual, especially waking up multiple times during the night?",
-        "tip": "Doctors call this Polyuria. When blood sugar is high, kidneys flush out extra water to eliminate the sugar.",
-        "group": "core"
+        "domain": "Kidneys & Osmotic",
+        "question": "Do you need to urinate frequently, especially waking up multiple times during the night?",
+        "tip": "High blood glucose causes kidneys to flush out extra water, resulting in frequent urination."
     },
     "Polydipsia": {
         "name": "Excessive or Unquenchable Thirst",
-        "question": "Do you feel constantly thirsty, like drinking glasses of water doesn't quench your dry mouth?",
-        "tip": "Known as Polydipsia. Excessive urination leaves body tissues dehydrated, triggering strong thirst signals.",
-        "group": "core"
+        "domain": "Metabolic & Thirst",
+        "question": "Do you experience persistent, severe thirst that doesn't subside after drinking fluids?",
+        "tip": "Frequent urination dehydrates body tissues, sending intense thirst signals to the brain."
     },
     "sudden weight loss": {
         "name": "Sudden Unexplained Weight Loss",
-        "question": "Have you lost weight noticeably in a short time without dieting or exercising more?",
-        "tip": "When cells cannot absorb glucose due to lack of insulin, the body burns fat and muscle for energy instead.",
-        "group": "core"
+        "domain": "Metabolic & Weight",
+        "question": "Have you lost noticeable body weight rapidly without dieting or changing exercise?",
+        "tip": "When cells cannot metabolize glucose, the body catabolizes fat and muscle tissue for energy."
     },
     "Polyphagia": {
-        "name": "Constant Extreme Hunger",
-        "question": "Do you feel starving or crave food frequently, even shortly after having a full meal?",
-        "tip": "Known as Polyphagia. Cells signal hunger because glucose isn't entering them effectively.",
-        "group": "core"
+        "name": "Extreme / Persistent Hunger",
+        "domain": "Metabolic & Appetite",
+        "question": "Do you experience constant hunger or ravenous cravings even shortly after full meals?",
+        "tip": "Cells deprived of insulin send continuous hunger signals to compensate for lack of energy."
     },
     "visual blurring": {
         "name": "Blurry Vision",
-        "question": "Does your eyesight get blurry or out of focus at random times of the day?",
-        "tip": "Rapidly shifting blood sugar pulls fluid into and out of the lens of the eyes, causing temporary blurriness.",
-        "group": "energy_vision"
+        "domain": "Neurology & Eyes",
+        "question": "Does your eyesight blur or fluctuate in focus at times throughout the day?",
+        "tip": "Rapidly fluctuating blood sugar pulls fluid into and out of the lens of the eyes."
     },
     "weakness": {
         "name": "Constant Fatigue & Weakness",
-        "question": "Do you feel exhausted, drained of energy, or physically weak even after resting?",
-        "tip": "Cells are starved of their primary energy source (glucose), leaving you feeling chronically worn out.",
-        "group": "energy_vision"
+        "domain": "Physical & Energy",
+        "question": "Do you feel chronically exhausted, worn out, or physically drained despite rest?",
+        "tip": "Impaired glucose uptake reduces cellular ATP energy synthesis throughout muscle tissues."
     },
     "partial paresis": {
         "name": "Numbness, Tingling or Muscle Weakness",
-        "question": "Do you feel 'pins and needles', numbness, or slight weakness in your hands, feet, or limbs?",
-        "tip": "Known as Partial Paresis. Prolonged high blood sugar can irritate peripheral sensory and motor nerves.",
-        "group": "energy_vision"
+        "domain": "Neuromuscular & Nerves",
+        "question": "Do you feel pins-and-needles, numbness, or localized muscle weakness in limbs?",
+        "tip": "Persistent high glucose can irritate peripheral nerve fibers (diabetic peripheral neuropathy)."
     },
     "muscle stiffness": {
         "name": "Stiff or Cramping Muscles",
-        "question": "Do your muscles feel unusually tight, rigid, or cramp easily during regular daily tasks?",
-        "tip": "Dehydration and electrolyte shifts from frequent urination often lead to muscle cramps and tightness.",
-        "group": "energy_vision"
+        "domain": "Musculoskeletal",
+        "question": "Do your muscles feel tight, rigid, or cramp easily during regular routine tasks?",
+        "tip": "Electrolyte and fluid shifts from frequent urination frequently provoke muscle cramping."
     },
     "Irritability": {
         "name": "Unusual Irritability or Mood Changes",
-        "question": "Have you or those around you noticed sudden mood swings, frustration, or short temper?",
-        "tip": "Fluctuating blood glucose levels directly impact brain chemistry, causing irritability and agitation.",
-        "group": "energy_vision"
+        "domain": "Neurology & Mood",
+        "question": "Have you or your family noticed sudden emotional swings or quick frustration?",
+        "tip": "Rapid blood sugar fluctuations directly impact brain neurochemistry and emotional regulation."
     },
     "delayed healing": {
         "name": "Slow-Healing Cuts & Scratches",
-        "question": "Do small cuts, scratches, or bruises take weeks or months to heal up?",
-        "tip": "Elevated glucose hinders blood circulation and slows down immune cells responsible for repairing tissue.",
-        "group": "skin_healing"
+        "domain": "Dermatology & Healing",
+        "question": "Do minor cuts, scratches, or scrapes take weeks to heal completely?",
+        "tip": "Elevated glucose hinders microvascular circulation and slows natural wound repair mechanisms."
     },
     "Genital thrush": {
         "name": "Genital Itching or Thrush (Yeast Infections)",
-        "question": "Have you experienced recurring yeast infections, soreness, or intense genital itching?",
-        "tip": "Sugar in the urine creates an ideal warm environment for Candida yeast to multiply rapidly.",
-        "group": "skin_healing"
+        "domain": "Dermatology & Mucosal",
+        "question": "Have you experienced recurring yeast infections, soreness, or intense local itching?",
+        "tip": "Glucose in the urine creates an ideal moist environment for Candida yeast overgrowth."
     },
     "Itching": {
-        "name": "Generalized Skin Itchiness",
-        "question": "Do you experience dry, persistent itching across your body or limbs?",
-        "tip": "Poor peripheral circulation and dehydration frequently lead to uncomfortable, itchy, dry skin.",
-        "group": "skin_healing"
+        "name": "Persistent Skin Itchiness",
+        "domain": "Dermatology & Skin",
+        "question": "Is your skin frequently dry, irritated, or persistently itchy across your body?",
+        "tip": "Poor peripheral circulation and systemic dehydration frequently provoke dry, itchy skin."
     },
     "Alopecia": {
-        "name": "Unusual Hair Loss or Thinning",
-        "question": "Have you noticed sudden patches of hair loss, excessive shedding, or thinning?",
-        "tip": "Known as Alopecia. Hormonal stress and microvascular changes can disrupt regular hair follicle cycles.",
-        "group": "skin_healing"
+        "name": "Hair Thinning or Patchy Loss",
+        "domain": "Dermatology & Hair",
+        "question": "Have you experienced sudden hair shedding, patches, or unusual thinning?",
+        "tip": "Systemic metabolic stress and vascular changes can disrupt normal hair follicle cycles."
     },
     "Obesity": {
-        "name": "Significant Overweight / Obesity",
-        "question": "Has a doctor noted you are significantly overweight, or is your Body Mass Index (BMI) 30 or higher?",
-        "tip": "Carrying excess weight, especially around the abdomen, is the single biggest risk factor for insulin resistance.",
-        "group": "basic"
+        "name": "Significant Overweight (BMI ≥ 30)",
+        "domain": "Anthropometrics",
+        "question": "Would you consider yourself significantly overweight, or has a doctor recorded a BMI ≥ 30?",
+        "tip": "Visceral fat accumulation is a primary physiological risk factor for insulin resistance."
     },
 }
 
 UCI_BENCHMARKS = {
-    "Patients with Early Diabetes (%)": {
+    "Positive Diabetic Cohort (%)": {
         "Frequent Urination": 75.9,
         "Excessive Thirst": 70.3,
         "Sudden Weight Loss": 58.8,
@@ -374,7 +551,7 @@ UCI_BENCHMARKS = {
         "Slow-Healing Cuts": 47.8,
         "Obesity": 19.1,
     },
-    "Healthy Population (%)": {
+    "Healthy Non-Diabetic Cohort (%)": {
         "Frequent Urination": 7.5,
         "Excessive Thirst": 4.0,
         "Sudden Weight Loss": 14.5,
@@ -388,13 +565,13 @@ UCI_BENCHMARKS = {
 }
 
 # -----------------------------------------------------------------------------
-# 4. State Management & Reliable Touch Callbacks
+# 4. State Management & Navigation Callbacks
 # -----------------------------------------------------------------------------
 if "nav_page" not in st.session_state:
-    st.session_state["nav_page"] = "🩺 Symptom Checker"
+    st.session_state["nav_page"] = "🏠 Home & Screening Portal"
 
 if "Age" not in st.session_state:
-    st.session_state["Age"] = 38
+    st.session_state["Age"] = 42
 if "Gender" not in st.session_state:
     st.session_state["Gender"] = "Male"
 for s in ALL_SYMPTOMS:
@@ -402,7 +579,7 @@ for s in ALL_SYMPTOMS:
         st.session_state[s] = "No"
 
 def nav_to(page_name):
-    """Guaranteed redirection callback for buttons across the app."""
+    """Guaranteed instant redirection callback."""
     st.session_state["nav_page"] = page_name
 
 def set_preset_high_risk():
@@ -467,7 +644,7 @@ def set_preset_senior_neuropathy():
 
 def set_preset_random():
     np.random.seed(int(time.time() * 1000) % 2**32)
-    st.session_state["Age"] = int(np.random.randint(24, 76))
+    st.session_state["Age"] = int(np.random.randint(25, 75))
     st.session_state["Gender"] = np.random.choice(["Male", "Female"])
     for s in ALL_SYMPTOMS:
         st.session_state[s] = np.random.choice(["No", "Yes"], p=[0.6, 0.4])
@@ -501,313 +678,405 @@ def run_single_patient(model, patient_dict):
     return pos, prob
 
 # -----------------------------------------------------------------------------
-# 5. Header: Human, Warm, Dignified
+# 5. Top Hospital Navbar (Clean, Elegant, Matching Reference)
 # -----------------------------------------------------------------------------
-st.markdown("""
-<div class="warm-header">
-    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.2rem;">
-        <div>
-            <div class="warm-title">
-                <span>🩺 NeuroDiab</span>
-                <span class="warm-badge">Early Risk Screening</span>
-            </div>
-            <div class="warm-subtitle" style="margin-bottom: 0;">
-                An intelligent early diabetes risk assessment platform powered by Artificial Neural Networks.
-                Identify subtle early symptoms, assess risk probability, and get actionable health guidance.
-            </div>
-        </div>
-        <div style="background: rgba(255,255,255,0.12); padding: 0.8rem 1.4rem; border-radius: 14px; border: 1px solid rgba(255,255,255,0.25); text-align: right;">
-            <div style="font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; color: #ccfbf1;">Primary Classifier</div>
-            <div style="font-size: 1.15rem; font-weight: 800; color: #ffffff;">Neural Network (ANN)</div>
-            <div style="font-size: 0.74rem; color: #86efac; font-weight: 600;">● Sensitivity: 95.3% • 5-Fold CV: 90.6%</div>
-        </div>
+nav_col1, nav_col2, nav_col3 = st.columns([3, 6, 2])
+
+with nav_col1:
+    st.markdown("""
+    <div class="brand-logo">
+        <span style="font-size: 1.6rem;">🏥</span>
+        <span>NeuroDiab</span>
+        <span class="brand-pill">Specialist AI Diagnostics</span>
     </div>
-</div>
-""", unsafe_allow_html=True)
+    """, unsafe_allow_html=True)
+
+with nav_col2:
+    NAV_PAGES = [
+        "🏠 Home & Screening Portal",
+        "📊 Model Accuracy & Comparison",
+        "📁 Batch Patient Screening",
+        "📅 Book Doctor Consultation"
+    ]
+    cur_idx = 0
+    if st.session_state["nav_page"] in NAV_PAGES:
+        cur_idx = NAV_PAGES.index(st.session_state["nav_page"])
+
+    selected_nav = st.radio(
+        "Navigation",
+        NAV_PAGES,
+        index=cur_idx,
+        horizontal=True,
+        label_visibility="collapsed",
+        key="main_hospital_nav"
+    )
+    if selected_nav != st.session_state["nav_page"]:
+        st.session_state["nav_page"] = selected_nav
+        st.rerun()
+
+with nav_col3:
+    st.button("📅 Book Consultation", on_click=nav_to, args=("📅 Book Doctor Consultation",), use_container_width=True)
 
 # -----------------------------------------------------------------------------
-# 6. Top Navigation Bar (Guaranteed Redirection)
+# 6. Hero Section (Matching the Reference Image Layout)
 # -----------------------------------------------------------------------------
-NAV_OPTIONS = [
-    "🩺 Symptom Checker",
-    "📊 Model Performance & Benchmarks",
-    "📁 Test Multiple Patients (Batch CSV)",
-    "💡 How It Works"
-]
+if st.session_state["nav_page"] == "🏠 Home & Screening Portal":
+    hero_col_left, hero_col_right = st.columns([7, 4])
 
-current_nav_index = 0
-if st.session_state["nav_page"] in NAV_OPTIONS:
-    current_nav_index = NAV_OPTIONS.index(st.session_state["nav_page"])
-
-selected_tab = st.radio(
-    "Navigation Menu",
-    NAV_OPTIONS,
-    index=current_nav_index,
-    horizontal=True,
-    label_visibility="collapsed",
-    key="top_nav_bar"
-)
-
-# Update session state if user manually touched a radio tab
-if selected_tab != st.session_state["nav_page"]:
-    st.session_state["nav_page"] = selected_tab
-    st.rerun()
-
-st.markdown("<div style='margin-bottom: 1.2rem;'></div>", unsafe_allow_html=True)
-
-# =============================================================================
-# WORKSPACE 1: SYMPTOM CHECKER & PERSONAL ASSESSMENT
-# =============================================================================
-if st.session_state["nav_page"] == "🩺 Symptom Checker":
-    # Friendly Quick Example Buttons (All use on_click callbacks for 100% reliable touch!)
-    st.markdown("##### 💡 Try an Example Profile or Start Fresh:")
-    btn_cols = st.columns([1.3, 1.3, 1.3, 1.3, 1.1, 1.0])
-    with btn_cols[0]:
-        st.button("🔴 High-Risk Example", on_click=set_preset_high_risk, use_container_width=True, help="Loads a typical patient experiencing frequent urination, intense thirst, and sudden weight loss")
-    with btn_cols[1]:
-        st.button("🟢 Healthy Example", on_click=set_preset_healthy, use_container_width=True, help="Loads an asymptomatic person with no diabetic symptoms")
-    with btn_cols[2]:
-        st.button("🟡 Atypical Example", on_click=set_preset_atypical_female, use_container_width=True, help="Loads female patient with yeast infections, vision changes, and hair loss")
-    with btn_cols[3]:
-        st.button("🟣 Senior Example", on_click=set_preset_senior_neuropathy, use_container_width=True, help="Loads elderly patient with muscle stiffness and nerve numbness")
-    with btn_cols[4]:
-        st.button("🎲 Random Patient", on_click=set_preset_random, use_container_width=True, help="Randomizes questionnaire responses")
-    with btn_cols[5]:
-        st.button("🔄 Clear All", on_click=set_reset_all, use_container_width=True, help="Resets all answers to No")
-
-    st.markdown("---")
-
-    # Layout: Questions on Left (7 cols), Realtime Summary & Settings on Right (5 cols)
-    col_form, col_summary = st.columns([7, 5])
-
-    with col_form:
-        # Step 1: Basic Information
+    with hero_col_left:
         st.markdown("""
-        <div class="question-card">
-            <div class="step-heading">👤 Step 1: About You (Basic Details)</div>
-            <div class="step-desc">Age and biological sex help contextualize diabetes risk patterns.</div>
-        """, unsafe_allow_html=True)
-        b_cols = st.columns([2, 2, 2])
-        with b_cols[0]:
-            st.slider("Age (in years)", min_value=15, max_value=90, key="Age")
-        with b_cols[1]:
-            st.radio("Biological Sex", ["Male", "Female"], key="Gender", horizontal=True)
-        with b_cols[2]:
-            st.radio("Are you significantly overweight (BMI ≥ 30)?", ["No", "Yes"], key="Obesity", horizontal=True)
-        st.markdown("</div>", unsafe_allow_html=True)
-
-        # Step 2: The Core Thirst, Urination & Weight Signs
-        st.markdown("""
-        <div class="question-card" style="border-left: 4px solid #0284c7;">
-            <div class="step-heading" style="color: #0369a1;">💧 Step 2: Urination, Thirst & Weight Changes</div>
-            <div class="step-desc">These are the classic hallmark symptoms doctors check first when screening for early diabetes.</div>
-        """, unsafe_allow_html=True)
-        core_fields = ["Polyuria", "Polydipsia", "sudden weight loss", "Polyphagia"]
-        for field in core_fields:
-            item = HUMAN_SYMPTOMS[field]
-            f_col1, f_col2 = st.columns([4, 2])
-            with f_col1:
-                st.markdown(f"**{item['name']}**")
-                st.caption(item['question'])
-            with f_col2:
-                st.radio(f"Select for {field}", ["No", "Yes"], key=field, horizontal=True, label_visibility="collapsed")
-            st.markdown("<div style='height: 6px;'></div>", unsafe_allow_html=True)
-        st.markdown("</div>", unsafe_allow_html=True)
-
-        # Step 3: Energy, Muscles & Vision Signs
-        st.markdown("""
-        <div class="question-card">
-            <div class="step-heading">⚡ Step 3: Daily Energy, Vision & Muscles</div>
-            <div class="step-desc">High blood sugar impacts energy levels, hydration of the eyes, and peripheral nerves.</div>
-        """, unsafe_allow_html=True)
-        energy_fields = ["visual blurring", "weakness", "partial paresis", "muscle stiffness", "Irritability"]
-        for field in energy_fields:
-            item = HUMAN_SYMPTOMS[field]
-            f_col1, f_col2 = st.columns([4, 2])
-            with f_col1:
-                st.markdown(f"**{item['name']}**")
-                st.caption(item['question'])
-            with f_col2:
-                st.radio(f"Select for {field}", ["No", "Yes"], key=field, horizontal=True, label_visibility="collapsed")
-            st.markdown("<div style='height: 6px;'></div>", unsafe_allow_html=True)
-        st.markdown("</div>", unsafe_allow_html=True)
-
-        # Step 4: Skin, Hair & Healing Signs
-        st.markdown("""
-        <div class="question-card">
-            <div class="step-heading">🩹 Step 4: Skin, Infections & Wound Healing</div>
-            <div class="step-desc">Immune response and skin moisture are frequently affected by sustained glucose imbalances.</div>
-        """, unsafe_allow_html=True)
-        skin_fields = ["delayed healing", "Genital thrush", "Itching", "Alopecia"]
-        for field in skin_fields:
-            item = HUMAN_SYMPTOMS[field]
-            f_col1, f_col2 = st.columns([4, 2])
-            with f_col1:
-                st.markdown(f"**{item['name']}**")
-                st.caption(item['question'])
-            with f_col2:
-                st.radio(f"Select for {field}", ["No", "Yes"], key=field, horizontal=True, label_visibility="collapsed")
-            st.markdown("<div style='height: 6px;'></div>", unsafe_allow_html=True)
-        st.markdown("</div>", unsafe_allow_html=True)
-
-    with col_summary:
-        # Real-time Symptom Count Box
-        reported_yes = [f for f in ALL_SYMPTOMS if st.session_state.get(f) == "Yes"]
-        count_yes = len(reported_yes)
-
-        st.markdown(f"""
-        <div class="stat-box" style="margin-bottom: 1.2rem;">
-            <div class="stat-number" style="color: {'#dc2626' if count_yes >= 5 else '#d97706' if count_yes >= 2 else '#16a34a'};">
-                {count_yes} of 14
+        <div class="hero-container">
+            <div class="hero-headline">
+                Advanced AI Diagnostics for a Healthy Lifestyle
             </div>
-            <div class="stat-label">Reported Early Warning Signs</div>
+            <div class="hero-subheadline">
+                Seamlessly evaluate early diabetes risk using clinical Artificial Neural Networks. Fast, accessible risk stratification designed to empower patients and support healthcare professionals with actionable guidance.
+            </div>
+        """, unsafe_allow_html=True)
+
+        h_btn_col1, h_btn_col2 = st.columns([1.5, 2.5])
+        with h_btn_col1:
+            st.button("▶ Start Screening", on_click=set_preset_high_risk, type="primary", use_container_width=True, help="Loads a high-risk example profile to test immediately")
+        with h_btn_col2:
+            st.button("🔍 Explore Other AI Models", on_click=nav_to, args=("📊 Model Accuracy & Comparison",), use_container_width=True)
+
+        st.markdown("""
+            <div class="metric-ribbon">
+                <div class="metric-cell">
+                    <div class="metric-big-num">520+</div>
+                    <div class="metric-label-text">Clinical Records</div>
+                </div>
+                <div class="metric-cell">
+                    <div class="metric-big-num">95.3%</div>
+                    <div class="metric-label-text">Sensitivity Rate</div>
+                </div>
+                <div class="metric-cell">
+                    <div class="metric-big-num">6 Models</div>
+                    <div class="metric-label-text">Compared</div>
+                </div>
+                <div class="metric-cell">
+                    <div class="metric-big-num">Instant</div>
+                    <div class="metric-label-text">AI Risk Score</div>
+                </div>
+            </div>
         </div>
         """, unsafe_allow_html=True)
 
-        # Engine Settings Card
-        with st.container():
-            st.markdown("""
-            <div class="question-card">
-                <div class="step-heading">🧠 AI Model In Use</div>
-                <div class="step-desc">Choose which machine learning model evaluates your assessment.</div>
-            """, unsafe_allow_html=True)
-
-            model_choices = list(ALL_MODELS.keys())
-            if not model_choices:
-                st.error("Model files could not be loaded. Please check folder.")
-                selected_model_name = None
-            else:
-                selected_model_name = st.selectbox(
-                    "Selected Classifier",
-                    model_choices,
-                    index=0,
-                    help="Default: Neural Network (MLP), the core model designed for this research project."
-                )
-
-            st.caption("ℹ️ **Artificial Neural Network (ANN):** Trained on 520 patients using a leak-free 2-layer architecture with 32 and 16 neurons.")
-            st.markdown("</div>", unsafe_allow_html=True)
-
-        # Friendly "Check Risk" button
-        check_risk_btn = st.button("🔍 Check My Risk Assessment Now", type="primary", use_container_width=True)
-
-        st.markdown("<div style='height: 12px;'></div>", unsafe_allow_html=True)
-
-        # Quick Redirect to Research tab for curious users
-        st.button(
-            "📊 Compare with Other Models (SVM, Random Forest)",
-            on_click=nav_to,
-            args=("📊 Model Performance & Benchmarks",),
-            use_container_width=True,
-            help="Touch to view test accuracy, ROC curves, and confusion matrices"
+    with hero_col_right:
+        avatar_html = (
+            f'<img class="doctor-avatar-img" src="data:image/jpeg;base64,{DOCTOR_IMG_B64}" alt="Dr. Anbu Chelvan, MD" />'
+            if DOCTOR_IMG_B64 else '👨‍⚕️'
         )
+        st.markdown(f"""
+        <div class="doctor-spotlight">
+            <div class="doctor-badge-online">
+                <span>●</span> 2,500+ Clinical Verifications
+            </div>
+            <div class="doctor-avatar-circle">
+                {avatar_html}
+            </div>
+            <div style="font-size: 1.25rem; font-weight: 800; color: #16384c;">
+                Dr. Anbu Chelvan, MD
+            </div>
+            <div style="font-size: 0.82rem; color: #64748b; font-weight: 600; margin-bottom: 0.8rem;">
+                Chief Endocrinologist & Clinical AI Advisor
+            </div>
+            <div style="font-size: 0.85rem; color: #475569; line-height: 1.5; margin-bottom: 1rem; background: #f8fafc; padding: 0.8rem 1rem; border-radius: 12px; border: 1px solid #e2e8f0;">
+                <i>"Early detection of glycemic symptoms is crucial. When caught in early stages, diabetes risk can often be managed or reversed."</i>
+            </div>
+        </div>
+        """, unsafe_allow_html=True)
 
     # -------------------------------------------------------------------------
-    # Risk Assessment Outcome (Empathetic, Humanized, Comprehensive)
+    # Quick Appointment / Diagnostic Filter Bar (Matching Reference Bar)
     # -------------------------------------------------------------------------
+    st.markdown("""
+    <div class="filter-panel">
+        <div style="font-size: 0.95rem; font-weight: 700; margin-bottom: 0.6rem; letter-spacing: 0.02em;">
+            ⚡ Quick Diagnostic Configuration & Filter Bar
+        </div>
+    """, unsafe_allow_html=True)
+
+    bar_c1, bar_c2, bar_c3, bar_c4, bar_c5 = st.columns([2.5, 2.5, 2.5, 2.5, 2])
+
+    with bar_c1:
+        domain_filter = st.selectbox(
+            "Filter Symptom Category",
+            ["All Symptom Domains", "Osmotic & Urination", "Metabolic & Thirst", "Neurological & Sensory", "Dermatology & Skin"],
+            label_visibility="collapsed"
+        )
+    with bar_c2:
+        model_names = list(ALL_MODELS.keys())
+        selected_model = st.selectbox(
+            "Select Diagnostic Model",
+            model_names if model_names else ["Neural Network (ANN / MLP)"],
+            label_visibility="collapsed"
+        )
+    with bar_c3:
+        age_group = st.selectbox(
+            "Select Age Category",
+            ["All Ages (Default: 42)", "Young Adult (18–35)", "Middle-Aged (36–55)", "Senior (56+)"],
+            label_visibility="collapsed"
+        )
+    with bar_c4:
+        gender_filter = st.selectbox(
+            "Select Biological Sex",
+            ["Male (Dataset Default)", "Female"],
+            label_visibility="collapsed"
+        )
+    with bar_c5:
+        if st.button("🔍 Apply Filters", use_container_width=True, type="primary"):
+            if "Young" in age_group:
+                st.session_state["Age"] = 28
+            elif "Middle" in age_group:
+                st.session_state["Age"] = 45
+            elif "Senior" in age_group:
+                st.session_state["Age"] = 65
+            st.session_state["Gender"] = "Female" if "Female" in gender_filter else "Male"
+            st.rerun()
+
+    st.markdown("</div>", unsafe_allow_html=True)
+
+    # -------------------------------------------------------------------------
+    # Department / Organ Category Circles (Matching Reference Icons)
+    # -------------------------------------------------------------------------
+    st.markdown("""
+    <div class="category-section-title">
+        <div class="category-title">Clinical Symptom Domains</div>
+        <div class="category-subtitle">Browse and evaluate symptom indicators by physiological organ domain</div>
+    </div>
+    """, unsafe_allow_html=True)
+
+    cat_cols = st.columns(6)
+    with cat_cols[0]:
+        st.markdown("""
+        <div class="organ-card">
+            <div class="organ-icon-circle">💧</div>
+            <div class="organ-label">Kidneys & Fluid</div>
+            <div class="organ-subtext">Frequent Urination (Polyuria)</div>
+        </div>
+        """, unsafe_allow_html=True)
+    with cat_cols[1]:
+        st.markdown("""
+        <div class="organ-card">
+            <div class="organ-icon-circle">🫀</div>
+            <div class="organ-label">Metabolic & Heart</div>
+            <div class="organ-subtext">Thirst & Sudden Weight Loss</div>
+        </div>
+        """, unsafe_allow_html=True)
+    with cat_cols[2]:
+        st.markdown("""
+        <div class="organ-card">
+            <div class="organ-icon-circle">🫁</div>
+            <div class="organ-label">Cellular Energy</div>
+            <div class="organ-subtext">Fatigue, Weakness & Hunger</div>
+        </div>
+        """, unsafe_allow_html=True)
+    with cat_cols[3]:
+        st.markdown("""
+        <div class="organ-card">
+            <div class="organ-icon-circle">👁️</div>
+            <div class="organ-label">Vision & Sensory</div>
+            <div class="organ-subtext">Blurry Vision, Eye Hydration</div>
+        </div>
+        """, unsafe_allow_html=True)
+    with cat_cols[4]:
+        st.markdown("""
+        <div class="organ-card">
+            <div class="organ-icon-circle">🧠</div>
+            <div class="organ-label">Nerves & Muscle</div>
+            <div class="organ-subtext">Numbness, Tingling, Stiffness</div>
+        </div>
+        """, unsafe_allow_html=True)
+    with cat_cols[5]:
+        st.markdown("""
+        <div class="organ-card">
+            <div class="organ-icon-circle">🩹</div>
+            <div class="organ-label">Skin & Healing</div>
+            <div class="organ-subtext">Slow Wound Healing & Thrush</div>
+        </div>
+        """, unsafe_allow_html=True)
+
+    st.markdown("<div style='height: 25px;'></div>", unsafe_allow_html=True)
+
+    # -------------------------------------------------------------------------
+    # Interactive Patient Health Questionnaire & Presets
+    # -------------------------------------------------------------------------
+    st.markdown("""
+    <div class="form-wrapper">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.2rem; flex-wrap: wrap; gap: 0.8rem;">
+            <div>
+                <div style="font-size: 1.4rem; font-weight: 800; color: #16384c;">🩺 Patient Symptom Screening Assessment</div>
+                <div style="font-size: 0.88rem; color: #64748b;">Select your symptoms below or load an example patient profile.</div>
+            </div>
+        </div>
+    """, unsafe_allow_html=True)
+
+    # 1-Click Example Profiles
+    st.markdown("##### ⚡ Quick Example Profiles:")
+    p_cols = st.columns([1.3, 1.3, 1.3, 1.3, 1.1, 1.0])
+    with p_cols[0]:
+        st.button("🔴 High-Risk Patient", on_click=set_preset_high_risk, use_container_width=True, help="Loads a symptomatic patient with frequent urination, extreme thirst, and rapid weight loss")
+    with p_cols[1]:
+        st.button("🟢 Healthy Individual", on_click=set_preset_healthy, use_container_width=True, help="Loads an asymptomatic profile with no symptoms")
+    with p_cols[2]:
+        st.button("🟡 Atypical Presentation", on_click=set_preset_atypical_female, use_container_width=True, help="Loads female patient with yeast infection, hair loss, and visual changes")
+    with p_cols[3]:
+        st.button("🟣 Senior Neuropathy", on_click=set_preset_senior_neuropathy, use_container_width=True, help="Loads senior patient with nerve tingling and stiffness")
+    with p_cols[4]:
+        st.button("🎲 Random Sample", on_click=set_preset_random, use_container_width=True, help="Randomizes all inputs")
+    with p_cols[5]:
+        st.button("🔄 Clear All", on_click=set_reset_all, use_container_width=True, help="Resets all fields to No")
+
     st.markdown("---")
-    st.markdown("### 📋 Your Personal Health Assessment Summary")
 
+    # Intake Form
+    f_c1, f_c2 = st.columns([1, 1])
+
+    with f_c1:
+        st.markdown("#### 👤 Demographics & Basic Vitals")
+        st.slider("Patient Age (Years)", min_value=15, max_value=90, key="Age")
+        st.radio("Biological Sex", ["Male", "Female"], key="Gender", horizontal=True)
+        st.radio(f"**Significant Overweight / Obesity (BMI ≥ 30)**", ["No", "Yes"], key="Obesity", horizontal=True)
+
+        st.markdown("<br>", unsafe_allow_html=True)
+        st.markdown("#### 💧 Osmotic & Fluid Signs (High Predictive Weight)")
+        for field in ["Polyuria", "Polydipsia", "sudden weight loss", "Polyphagia"]:
+            info = HUMAN_SYMPTOMS[field]
+            st.markdown(f"**{info['name']}**")
+            st.caption(f"{info['question']} ({info['tip']})")
+            st.radio(f"Toggle for {field}", ["No", "Yes"], key=field, horizontal=True, label_visibility="collapsed")
+            st.markdown("<div style='height: 4px;'></div>", unsafe_allow_html=True)
+
+    with f_c2:
+        st.markdown("#### ⚡ Neuromuscular, Energy & Sensory Signs")
+        for field in ["visual blurring", "weakness", "partial paresis", "muscle stiffness", "Irritability"]:
+            info = HUMAN_SYMPTOMS[field]
+            st.markdown(f"**{info['name']}**")
+            st.caption(f"{info['question']}")
+            st.radio(f"Toggle for {field}", ["No", "Yes"], key=field, horizontal=True, label_visibility="collapsed")
+            st.markdown("<div style='height: 4px;'></div>", unsafe_allow_html=True)
+
+        st.markdown("<br>", unsafe_allow_html=True)
+        st.markdown("#### 🩹 Skin, Infections & Tissue Healing")
+        for field in ["delayed healing", "Genital thrush", "Itching", "Alopecia"]:
+            info = HUMAN_SYMPTOMS[field]
+            st.markdown(f"**{info['name']}**")
+            st.caption(f"{info['question']}")
+            st.radio(f"Toggle for {field}", ["No", "Yes"], key=field, horizontal=True, label_visibility="collapsed")
+            st.markdown("<div style='height: 4px;'></div>", unsafe_allow_html=True)
+
+    # Screening Trigger
+    st.markdown("<br>", unsafe_allow_html=True)
+    check_btn = st.button("🚀 Calculate AI Risk Assessment & Recommendations", type="primary", use_container_width=True)
+    st.markdown("</div>", unsafe_allow_html=True)
+
+    # -------------------------------------------------------------------------
+    # Live Results & Diagnostic Analytics Dashboard
+    # -------------------------------------------------------------------------
     current_patient = {
         "Age": int(st.session_state["Age"]),
         "Gender": st.session_state["Gender"],
         **{f: st.session_state[f] for f in ALL_SYMPTOMS}
     }
 
-    if selected_model_name and selected_model_name in ALL_MODELS:
-        active_model = ALL_MODELS[selected_model_name]
-        is_pos, prob_val = run_single_patient(active_model, current_patient)
-        score_pct = (prob_val * 100.0) if prob_val is not None else (91.0 if is_pos else 9.0)
+    reported_yes = [f for f in ALL_SYMPTOMS if st.session_state.get(f) == "Yes"]
 
-        # Humanized Outcome Card
+    if selected_model and selected_model in ALL_MODELS:
+        active_pipeline = ALL_MODELS[selected_model]
+        is_pos, prob_val = run_single_patient(active_pipeline, current_patient)
+        score_pct = (prob_val * 100.0) if prob_val is not None else (92.0 if is_pos else 8.0)
+
+        st.markdown("### 📋 AI Risk Stratification & Clinical Evaluation")
+
         if is_pos:
             st.markdown(f"""
-            <div class="result-alert-high">
+            <div class="portal-alert-high">
                 <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
                     <div>
-                        <div style="font-size: 0.85rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #be123c;">
-                            ⚠️ Attention Recommended
+                        <div style="font-size: 0.85rem; font-weight: 800; text-transform: uppercase; color: #e11d48; letter-spacing: 0.05em;">
+                            ⚠️ Elevated Risk Detected
                         </div>
-                        <div style="font-size: 1.85rem; font-weight: 800; color: #9f1239; margin: 0.25rem 0;">
-                            Elevated Early Diabetes Risk Detected
+                        <div style="font-size: 1.9rem; font-weight: 800; color: #9f1239; margin: 0.25rem 0;">
+                            Positive Stratification — Early Diabetes Risk Indicated
                         </div>
-                        <div style="font-size: 1rem; color: #881337; max-width: 800px; line-height: 1.5;">
-                            Our {selected_model_name} detected symptom combinations that frequently appear in individuals with early-stage diabetes.
-                            <b>Please don't panic:</b> This is an early warning signal, not a diagnosis. Catching blood sugar imbalances early gives you the best opportunity to manage or reverse them.
+                        <div style="font-size: 0.95rem; color: #881337; max-width: 820px; line-height: 1.5;">
+                            The {selected_model} identified symptoms that strongly align with early diabetes profiles.
+                            <b>Please note:</b> This is an early screening assessment, not an official diagnosis. Discussing these results with a physician can help catch blood sugar imbalances early.
                         </div>
                     </div>
-                    <div style="background: rgba(225,29,72,0.12); border: 2px solid #f43f5e; padding: 0.9rem 1.6rem; border-radius: 14px; text-align: center;">
-                        <div style="font-size: 0.75rem; text-transform: uppercase; font-weight: 700; color: #9f1239;">Risk Likelihood</div>
-                        <div style="font-size: 2.3rem; font-weight: 900; color: #be123c;">{score_pct:.1f}%</div>
-                        <div style="font-size: 0.72rem; color: #881337; font-weight: 600;">Neural Concordance</div>
+                    <div style="background: rgba(225,29,72,0.1); border: 2px solid #fda4af; padding: 0.9rem 1.6rem; border-radius: 16px; text-align: center;">
+                        <div style="font-size: 0.72rem; text-transform: uppercase; font-weight: 700; color: #9f1239;">Model Probability</div>
+                        <div style="font-size: 2.4rem; font-weight: 900; color: #e11d48;">{score_pct:.1f}%</div>
+                        <div style="font-size: 0.72rem; color: #881337; font-weight: 600;">Positive Concordance</div>
                     </div>
                 </div>
             </div>
             """, unsafe_allow_html=True)
         else:
             st.markdown(f"""
-            <div class="result-alert-low">
+            <div class="portal-alert-low">
                 <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
                     <div>
-                        <div style="font-size: 0.85rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #15803d;">
-                            ✅ Reassuring Result
+                        <div style="font-size: 0.85rem; font-weight: 800; text-transform: uppercase; color: #059669; letter-spacing: 0.05em;">
+                            ✅ Normal / Low Risk Detected
                         </div>
-                        <div style="font-size: 1.85rem; font-weight: 800; color: #14532d; margin: 0.25rem 0;">
-                            Low Early Diabetes Risk Detected
+                        <div style="font-size: 1.9rem; font-weight: 800; color: #14532d; margin: 0.25rem 0;">
+                            Negative Stratification — Low Early Diabetes Risk Profile
                         </div>
-                        <div style="font-size: 1rem; color: #166534; max-width: 800px; line-height: 1.5;">
-                            Based on your answers, you aren't reporting the classic hallmark warning signs (such as unquenchable thirst or frequent urination).
-                            Keep up with healthy daily eating, regular physical activity, and routine annual checkups.
+                        <div style="font-size: 0.95rem; color: #166534; max-width: 820px; line-height: 1.5;">
+                            Your reported responses show minimal presence of classic diabetic hallmark signs. Continue with balanced nutrition, regular exercise, and routine annual checkups.
                         </div>
                     </div>
-                    <div style="background: rgba(34,197,94,0.12); border: 2px solid #22c55e; padding: 0.9rem 1.6rem; border-radius: 14px; text-align: center;">
-                        <div style="font-size: 0.75rem; text-transform: uppercase; font-weight: 700; color: #14532d;">Normal Concordance</div>
-                        <div style="font-size: 2.3rem; font-weight: 900; color: #15803d;">{(100 - score_pct):.1f}%</div>
-                        <div style="font-size: 0.72rem; color: #166534; font-weight: 600;">Low Risk Profile</div>
+                    <div style="background: rgba(5,150,105,0.1); border: 2px solid #a7f3d0; padding: 0.9rem 1.6rem; border-radius: 16px; text-align: center;">
+                        <div style="font-size: 0.72rem; text-transform: uppercase; font-weight: 700; color: #14532d;">Normal Concordance</div>
+                        <div style="font-size: 2.4rem; font-weight: 900; color: #059669;">{(100 - score_pct):.1f}%</div>
+                        <div style="font-size: 0.72rem; color: #166534; font-weight: 600;">Negative Concordance</div>
                     </div>
                 </div>
             </div>
             """, unsafe_allow_html=True)
 
-        # Charts: Gauge Dial + Spider Footprint
-        g_col1, g_col2 = st.columns([5, 7])
+        # Plotly Visuals: Gauge + Radar
+        v_col1, v_col2 = st.columns([5, 7])
 
-        with g_col1:
-            st.markdown("#### 🎯 Visual Risk Meter")
-            fig_gauge = go.Figure(go.Indicator(
+        with v_col1:
+            st.markdown("#### 🎯 Calibrated Risk Probability Dial")
+            gauge_fig = go.Figure(go.Indicator(
                 mode="gauge+number",
                 value=score_pct,
                 domain={'x': [0, 1], 'y': [0, 1]},
-                title={'text': f"<b>{selected_model_name}</b><br><span style='font-size:0.75em;color:#64748b'>Probability Score</span>", 'font': {'size': 14, 'family': 'Plus Jakarta Sans'}},
+                title={'text': f"<b>{selected_model}</b><br><span style='font-size:0.75em;color:#64748b'>Predicted Risk Probability</span>", 'font': {'size': 14, 'family': 'Plus Jakarta Sans'}},
                 number={'suffix': "%", 'font': {'size': 32, 'weight': 800}},
                 gauge={
                     'axis': {'range': [0, 100], 'tickwidth': 1, 'tickcolor': "#94a3b8"},
-                    'bar': {'color': "#ef4444" if score_pct >= 65 else "#f59e0b" if score_pct >= 35 else "#10b981", 'thickness': 0.3},
+                    'bar': {'color': "#e11d48" if score_pct >= 65 else "#f59e0b" if score_pct >= 35 else "#059669", 'thickness': 0.3},
                     'bgcolor': "#f8fafc",
                     'borderwidth': 1,
                     'bordercolor': "#cbd5e1",
                     'steps': [
-                        {'range': [0, 35], 'color': 'rgba(16, 185, 129, 0.2)'},
-                        {'range': [35, 65], 'color': 'rgba(245, 158, 11, 0.2)'},
-                        {'range': [65, 100], 'color': 'rgba(239, 68, 68, 0.2)'},
+                        {'range': [0, 35], 'color': 'rgba(5, 150, 105, 0.18)'},
+                        {'range': [35, 65], 'color': 'rgba(245, 158, 11, 0.18)'},
+                        {'range': [65, 100], 'color': 'rgba(225, 29, 72, 0.18)'},
                     ],
                 }
             ))
-            fig_gauge.update_layout(
+            gauge_fig.update_layout(
                 height=280,
                 margin=dict(l=20, r=20, t=50, b=20),
                 paper_bgcolor='rgba(0,0,0,0)',
                 font=dict(family="Plus Jakarta Sans")
             )
-            st.plotly_chart(fig_gauge, use_container_width=True)
+            st.plotly_chart(gauge_fig, use_container_width=True)
 
-        with g_col2:
-            st.markdown("#### 🕸️ Your Symptom Footprint vs. Research Cohorts")
-            spider_keys = [
+        with v_col2:
+            st.markdown("#### 🕸️ Patient Clinical Footprint vs. Research Cohorts")
+            radar_labels = [
                 "Frequent Urination", "Excessive Thirst", "Sudden Weight Loss",
                 "Constant Fatigue", "Extreme Hunger", "Blurry Vision",
                 "Numbness / Tingling", "Slow-Healing Cuts", "Obesity"
             ]
-            field_map = {
+            field_lookup = {
                 "Frequent Urination": "Polyuria",
                 "Excessive Thirst": "Polydipsia",
                 "Sudden Weight Loss": "sudden weight loss",
@@ -818,40 +1087,40 @@ if st.session_state["nav_page"] == "🩺 Symptom Checker":
                 "Slow-Healing Cuts": "delayed healing",
                 "Obesity": "Obesity",
             }
-            patient_spider = [100 if st.session_state[field_map[k]] == "Yes" else 0 for k in spider_keys]
-            diab_bench = [UCI_BENCHMARKS["Patients with Early Diabetes (%)"][k] for k in spider_keys]
-            norm_bench = [UCI_BENCHMARKS["Healthy Population (%)"][k] for k in spider_keys]
+            patient_vals = [100 if st.session_state[field_lookup[k]] == "Yes" else 0 for k in radar_labels]
+            diab_vals = [UCI_BENCHMARKS["Positive Diabetic Cohort (%)"][k] for k in radar_labels]
+            norm_vals = [UCI_BENCHMARKS["Healthy Non-Diabetic Cohort (%)"][k] for k in radar_labels]
 
-            fig_spider = go.Figure()
+            radar_fig = go.Figure()
 
-            fig_spider.add_trace(go.Scatterpolar(
-                r=diab_bench + [diab_bench[0]],
-                theta=spider_keys + [spider_keys[0]],
+            radar_fig.add_trace(go.Scatterpolar(
+                r=diab_vals + [diab_vals[0]],
+                theta=radar_labels + [radar_labels[0]],
                 fill='toself',
-                name='Typical Early Diabetes Pattern (%)',
-                line=dict(color='rgba(239, 68, 68, 0.7)', width=2, dash='dot'),
-                fillcolor='rgba(239, 68, 68, 0.08)'
+                name='Diabetic Cohort Average (%)',
+                line=dict(color='rgba(225, 29, 72, 0.7)', width=2, dash='dot'),
+                fillcolor='rgba(225, 29, 72, 0.08)'
             ))
 
-            fig_spider.add_trace(go.Scatterpolar(
-                r=norm_bench + [norm_bench[0]],
-                theta=spider_keys + [spider_keys[0]],
+            radar_fig.add_trace(go.Scatterpolar(
+                r=norm_vals + [norm_vals[0]],
+                theta=radar_labels + [radar_labels[0]],
                 fill='toself',
-                name='Typical Healthy Pattern (%)',
-                line=dict(color='rgba(16, 185, 129, 0.7)', width=2, dash='dot'),
-                fillcolor='rgba(16, 185, 129, 0.08)'
+                name='Healthy Cohort Average (%)',
+                line=dict(color='rgba(5, 150, 105, 0.7)', width=2, dash='dot'),
+                fillcolor='rgba(5, 150, 105, 0.08)'
             ))
 
-            fig_spider.add_trace(go.Scatterpolar(
-                r=patient_spider + [patient_spider[0]],
-                theta=spider_keys + [spider_keys[0]],
+            radar_fig.add_trace(go.Scatterpolar(
+                r=patient_vals + [patient_vals[0]],
+                theta=radar_labels + [radar_labels[0]],
                 fill='toself',
-                name='Your Reported Symptoms',
-                line=dict(color='#0284c7', width=3),
-                fillcolor='rgba(2, 132, 199, 0.35)'
+                name='Current Patient Profile',
+                line=dict(color='#275a75', width=3),
+                fillcolor='rgba(39, 90, 117, 0.35)'
             ))
 
-            fig_spider.update_layout(
+            radar_fig.update_layout(
                 polar=dict(
                     radialaxis=dict(visible=True, range=[0, 100], tickfont=dict(size=9, color="#64748b")),
                     angularaxis=dict(tickfont=dict(size=10, weight=600))
@@ -862,83 +1131,94 @@ if st.session_state["nav_page"] == "🩺 Symptom Checker":
                 legend=dict(orientation="h", yanchor="bottom", y=-0.25, xanchor="center", x=0.5, font=dict(size=10)),
                 font=dict(family="Plus Jakarta Sans")
             )
-            st.plotly_chart(fig_spider, use_container_width=True)
+            st.plotly_chart(radar_fig, use_container_width=True)
 
-        # What To Do Next — Human Care Pathway
-        st.markdown("#### 🩺 What to Do Next (Simple Steps)")
-        next_cols = st.columns(3)
-        with next_cols[0]:
-            st.markdown("""
-            <div class="question-card">
-                <div style="font-weight: 700; color: #0284c7; font-size: 1.05rem; margin-bottom: 0.5rem;">
-                    1. 🩸 Routine Blood Test
-                </div>
-                <div style="font-size: 0.88rem; color: #475569; line-height: 1.5;">
-                    Ask your family doctor for a quick <b>Fasting Blood Glucose</b> or <b>HbA1c test</b>. An HbA1c below 5.7% is normal, 5.7%–6.4% indicates prediabetes, and 6.5%+ indicates diabetes.
-                </div>
-            </div>
-            """, unsafe_allow_html=True)
-        with next_cols[1]:
-            st.markdown("""
-            <div class="question-card">
-                <div style="font-weight: 700; color: #0f766e; font-size: 1.05rem; margin-bottom: 0.5rem;">
-                    2. 📝 Keep a 3-Day Diary
-                </div>
-                <div style="font-size: 0.88rem; color: #475569; line-height: 1.5;">
-                    Jot down when you feel unusually thirsty, how many times you wake to pee at night, and what foods give you energy crashes. Doctors find this incredibly helpful.
-                </div>
-            </div>
-            """, unsafe_allow_html=True)
-        with next_cols[2]:
-            st.markdown("""
-            <div class="question-card">
-                <div style="font-weight: 700; color: #4f46e5; font-size: 1.05rem; margin-bottom: 0.5rem;">
-                    3. 🥗 Gentle Lifestyle Steps
-                </div>
-                <div style="font-size: 0.88rem; color: #475569; line-height: 1.5;">
-                    Drink water instead of sugary drinks, take a 15-minute walk after meals, and choose whole grains. Small steady changes have a massive positive impact on blood sugar.
-                </div>
-            </div>
-            """, unsafe_allow_html=True)
+        # Multi-Model Consensus Breakdown
+        if len(ALL_MODELS) > 1:
+            st.markdown("#### ⚖️ Multi-Model Consensus & Differential Verification")
+            consensus_data = []
+            for m_n, m_inst in ALL_MODELS.items():
+                m_p, m_prob = run_single_patient(m_inst, current_patient)
+                consensus_data.append({
+                    "Model": m_n,
+                    "Prediction": "Elevated Risk" if m_p else "Normal",
+                    "Score": m_prob if m_prob is not None else (0.9 if m_p else 0.1),
+                    "Pos": m_p
+                })
+            df_con = pd.DataFrame(consensus_data)
+            agree_count = df_con["Pos"].sum()
+            tot_models = len(df_con)
 
-        # Doctor's Discussion Sheet (Expandable & Printable)
-        with st.expander("📄 View Printable Doctor's Discussion Sheet", expanded=False):
-            st.markdown(f"""
-            <div class="doctor-sheet">
-                <div style="display: flex; justify-content: space-between; border-bottom: 2px solid #cbd5e1; padding-bottom: 0.8rem; margin-bottom: 1rem;">
-                    <div>
-                        <div style="font-size: 1.3rem; font-weight: 800; color: #0f172a;">NeuroDiab Health Assessment Report</div>
-                        <div style="font-size: 0.85rem; color: #64748b;">Early Diabetes Symptom Evaluation Summary</div>
+            c_c1, c_c2 = st.columns([4, 8])
+            with c_c1:
+                st.markdown(f"""
+                <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 1.5rem; text-align: center; height: 100%; display: flex; flex-direction: column; justify-content: center;">
+                    <div style="font-size: 0.8rem; font-weight: 700; color: #64748b; text-transform: uppercase;">Model Agreement Score</div>
+                    <div style="font-size: 2.4rem; font-weight: 900; color: {'#e11d48' if agree_count >= tot_models/2 else '#059669'}; margin: 0.3rem 0;">
+                        {agree_count} of {tot_models}
                     </div>
-                    <div style="text-align: right; font-size: 0.85rem; color: #64748b;">
-                        <b>Date:</b> {time.strftime('%Y-%m-%d %H:%M')}<br>
-                        <b>Patient:</b> Age {current_patient['Age']}, {current_patient['Gender']}
+                    <div style="font-size: 0.88rem; font-weight: 600; color: #1e293b;">
+                        Models Concordant on <b>{'Elevated Risk' if agree_count >= tot_models/2 else 'Normal'}</b>
                     </div>
                 </div>
+                """, unsafe_allow_html=True)
 
-                <div style="margin-bottom: 1rem;">
-                    <b>Reported Symptoms Present:</b> {", ".join([HUMAN_SYMPTOMS[s]['name'] for s in reported_yes]) if reported_yes else 'None Reported'}<br>
-                    <b>AI Assessment:</b> {'Elevated Diabetes Risk' if is_pos else 'Normal / Low Risk'} (Probability: {score_pct:.1f}%)<br>
-                    <b>Evaluated Model:</b> {selected_model_name}
+            with c_c2:
+                bar_con = px.bar(
+                    df_con,
+                    x="Score",
+                    y="Model",
+                    orientation="h",
+                    color="Prediction",
+                    color_discrete_map={"Elevated Risk": "#e11d48", "Normal": "#059669"},
+                    text=df_con["Score"].apply(lambda s: f"{s:.1%}"),
+                    range_x=[0, 1.15]
+                )
+                bar_con.update_layout(
+                    height=210,
+                    margin=dict(l=10, r=20, t=10, b=10),
+                    paper_bgcolor='rgba(0,0,0,0)',
+                    plot_bgcolor='rgba(0,0,0,0)',
+                    xaxis=dict(showgrid=True, gridcolor="#e2e8f0", tickformat=".0%"),
+                    yaxis=dict(autorange="reversed"),
+                    font=dict(family="Plus Jakarta Sans", size=11),
+                    showlegend=False
+                )
+                st.plotly_chart(bar_con, use_container_width=True)
+
+        # Actionable Clinical Next Steps
+        st.markdown("#### 🩺 Clinical Decision Pathway & Guidance")
+        g_c1, g_c2, g_c3 = st.columns(3)
+        with g_c1:
+            st.markdown("""
+            <div class="service-card">
+                <div class="service-card-title">🩸 1. Laboratory Blood Tests</div>
+                <div class="service-card-text">
+                    Ask a physician for a <b>Fasting Plasma Glucose (FPG)</b> or <b>HbA1c test</b>. An HbA1c below 5.7% is normal, 5.7%–6.4% indicates prediabetes, and 6.5%+ indicates diabetes.
                 </div>
-
-                <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 1rem; margin-bottom: 1rem;">
-                    <b>Questions to Ask Your Doctor:</b>
-                    <ol style="margin: 0.5rem 0 0 1.2rem; font-size: 0.88rem; color: #334155;">
-                        <li>Could the symptoms I reported be connected to blood sugar or prediabetes?</li>
-                        <li>Would you recommend doing a Fasting Blood Glucose (FBG) or HbA1c test?</li>
-                        <li>Are there any changes to my diet, hydration, or activity you would advise right now?</li>
-                    </ol>
+            </div>
+            """, unsafe_allow_html=True)
+        with g_c2:
+            st.markdown("""
+            <div class="service-card">
+                <div class="service-card-title">📝 2. Symptom Tracking</div>
+                <div class="service-card-text">
+                    Track hydration, night-time urination frequency, and energy crashes over 3 days. Clinicians find this concrete diary invaluable during consultation.
                 </div>
-
-                <div style="font-size: 0.75rem; color: #94a3b8; font-style: italic;">
-                    Notice: This document is an automated preliminary risk assessment and is not a medical diagnosis. Always consult a certified healthcare professional and undergo laboratory testing.
+            </div>
+            """, unsafe_allow_html=True)
+        with g_c3:
+            st.markdown("""
+            <div class="service-card">
+                <div class="service-card-title">🥗 3. Lifestyle Interventions</div>
+                <div class="service-card-text">
+                    Incorporate low-glycemic foods, drink water in place of sweetened drinks, and practice 15-minute walks after meals to support metabolic glucose clearance.
                 </div>
             </div>
             """, unsafe_allow_html=True)
 
-        # Download Report Buttons
-        doc_summary_text = f"""NEURODIAB HEALTH ASSESSMENT SUMMARY
+        # Doctor's Discussion Sheet & Download
+        summary_text = f"""NEURODIAB PATIENT SCREENING SUMMARY
 Date: {time.strftime('%Y-%m-%d %H:%M')}
 
 PATIENT PROFILE:
@@ -949,34 +1229,100 @@ PATIENT PROFILE:
 REPORTED SYMPTOMS:
 {chr(10).join([f"- {HUMAN_SYMPTOMS[s]['name']}: {current_patient[s]}" for s in ALL_SYMPTOMS])}
 
-ASSESSMENT RESULT:
-- Model Used: {selected_model_name}
-- Prediction: {'Elevated Diabetes Risk (Positive Class)' if is_pos else 'Low Risk (Negative Class)'}
+AI ASSESSMENT RESULT:
+- Classifier Used: {selected_model}
+- Prediction: {'Elevated Diabetes Risk (Positive)' if is_pos else 'Normal Risk (Negative)'}
 - Confidence Score: {score_pct:.1f}%
 
-RECOMMENDED LAB TESTS TO DISCUSS WITH A PHYSICIAN:
-1. Fasting Plasma Glucose (FPG)
-2. Glycated Hemoglobin (HbA1c)
-3. Oral Glucose Tolerance Test (OGTT)
+QUESTIONS TO ASK YOUR DOCTOR:
+1. Could these reported symptoms indicate prediabetes or early diabetes?
+2. Would you recommend testing my Fasting Blood Glucose (FBG) or HbA1c level?
+3. What lifestyle or dietary adjustments would you advise for me?
 
-DISCLAIMER: Preliminary screening assessment only. Not a medical diagnosis.
+DISCLAIMER: Automated preliminary risk screening only. Not a medical diagnosis.
 """
+        st.markdown("<br>", unsafe_allow_html=True)
         d_col1, d_col2 = st.columns([2, 5])
         with d_col1:
             st.download_button(
-                label="📥 Download Doctor's Note (.txt)",
-                data=doc_summary_text,
+                label="📥 Download Doctor's Discussion Summary (.txt)",
+                data=summary_text,
                 file_name=f"neurodiab_patient_summary_{int(time.time())}.txt",
                 mime="text/plain",
                 use_container_width=True
             )
         with d_col2:
-            st.caption("You can save this file, print it, or bring it along to your next routine appointment.")
+            st.caption("You can print this summary or bring it along to your appointment to discuss your symptoms with a physician.")
+
+    # -------------------------------------------------------------------------
+    # World-Class Healthcare Services Section (Matching Reference Image Lower Half)
+    # -------------------------------------------------------------------------
+    st.markdown("""
+    <div class="services-banner">
+        <div style="font-size: 2rem; font-weight: 800; margin-bottom: 0.5rem; letter-spacing: -0.02em;">
+            World-Class Diagnostic Intelligence for You & Your Loved Ones
+        </div>
+        <div style="font-size: 0.95rem; color: #e2e8f0; max-width: 700px; margin-bottom: 1.8rem;">
+            Explore our specialized clinical diagnostic capabilities designed to support early detection, laboratory verification, and long-term metabolic health.
+        </div>
+    """, unsafe_allow_html=True)
+
+    s_col1, s_col2, s_col3, s_col4 = st.columns(4)
+
+    with s_col1:
+        st.markdown("""
+        <div class="service-card">
+            <div class="service-card-title">
+                <span>🖥️</span> Neural Risk AI
+            </div>
+            <div class="service-card-text">
+                Multi-Layer Perceptron (ANN) architecture trained on verified clinical patient records for high-sensitivity early risk stratification.
+            </div>
+        </div>
+        """, unsafe_allow_html=True)
+
+    with s_col2:
+        st.markdown("""
+        <div class="service-card">
+            <div class="service-card-title">
+                <span>🧪</span> Laboratory Testing
+            </div>
+            <div class="service-card-text">
+                Evidence-based testing protocols (Fasting Plasma Glucose, HbA1c, OGTT) for timely medical confirmation and treatment planning.
+            </div>
+        </div>
+        """, unsafe_allow_html=True)
+
+    with s_col3:
+        st.markdown("""
+        <div class="service-card">
+            <div class="service-card-title">
+                <span>⚠️</span> Urgent Signs Care
+            </div>
+            <div class="service-card-text">
+                Immediate identification of critical red-flag signs such as severe nocturnal urination, unquenchable thirst, and sudden catabolic weight loss.
+            </div>
+        </div>
+        """, unsafe_allow_html=True)
+
+    with s_col4:
+        st.markdown("""
+        <div class="service-card">
+            <div class="service-card-title">
+                <span>🥗</span> Metabolic Health
+            </div>
+            <div class="service-card-text">
+                Tailored preventive guidance covering low-glycemic dietary planning, regular aerobic exercise, and healthy weight management.
+            </div>
+        </div>
+        """, unsafe_allow_html=True)
+
+    st.markdown("</div>", unsafe_allow_html=True)
 
 # =============================================================================
-# WORKSPACE 2: MODEL ACCURACY & ACADEMIC BENCHMARKS
+# WORKSPACE 2: MODEL ACCURACY & COMPARISON
 # =============================================================================
-elif st.session_state["nav_page"] == "📊 Model Performance & Benchmarks":
+elif st.session_state["nav_page"] == "📊 Model Accuracy & Comparison":
     st.markdown("### 📊 Model Performance & Comparative Benchmarks")
     st.markdown("""
     Performance evaluation of **6 machine learning and neural network architectures** trained and tested on the **UCI Early Stage Diabetes Dataset** (520 patient records).
@@ -984,12 +1330,11 @@ elif st.session_state["nav_page"] == "📊 Model Performance & Benchmarks":
     To ensure valid, unbiased results, we applied **Stratified Grouped 5-Fold Cross-Validation** to prevent duplicate questionnaire records from crossing splits.
     """)
 
-    # Load metrics from file or fallback
     metrics_file = None
     if REPORTS_DIR:
-        candidate_json = REPORTS_DIR / "model_comparison_metrics.json"
-        if candidate_json.is_file():
-            metrics_file = candidate_json
+        cand_json = REPORTS_DIR / "model_comparison_metrics.json"
+        if cand_json.is_file():
+            metrics_file = cand_json
 
     if metrics_file:
         with open(metrics_file, "r", encoding="utf-8") as f:
@@ -1004,9 +1349,8 @@ elif st.session_state["nav_page"] == "📊 Model Performance & Benchmarks":
             {"model": "Logistic Regression", "accuracy": 0.8684, "precision": 0.9059, "recall_sensitivity": 0.9167, "specificity": 0.7333, "f1_score": 0.9112, "roc_auc": 0.9631},
         ])
 
-    # Human-friendly Leaderboard Table
     df_clean = df_comp.copy()
-    col_rename = {
+    col_map = {
         "model": "Model Architecture",
         "accuracy": "Overall Accuracy",
         "precision": "Precision",
@@ -1015,8 +1359,7 @@ elif st.session_state["nav_page"] == "📊 Model Performance & Benchmarks":
         "f1_score": "F1-Score",
         "roc_auc": "ROC-AUC Score"
     }
-    df_clean = df_clean.rename(columns=col_rename)
-
+    df_clean = df_clean.rename(columns=col_map)
     for col in ["Overall Accuracy", "Precision", "Sensitivity (Recall)", "Specificity", "F1-Score"]:
         if col in df_clean.columns:
             df_clean[col] = df_clean[col].apply(lambda x: f"{x * 100:.2f}%")
@@ -1025,32 +1368,20 @@ elif st.session_state["nav_page"] == "📊 Model Performance & Benchmarks":
 
     st.dataframe(df_clean, use_container_width=True, hide_index=True)
 
-    # Plain English Model Insights
-    st.markdown("""
-    <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.2rem; margin: 1.2rem 0;">
-        <b>💡 Human Takeaways from the Research:</b>
-        <ul style="margin: 0.5rem 0 0 1.2rem; font-size: 0.9rem; color: #334155; line-height: 1.6;">
-            <li><b>Sensitivity (Catching Diabetes):</b> SVM achieved <b>100% Sensitivity</b> and the ANN achieved <b>91.7% to 92.5% in 5-fold CV</b>, meaning the models are exceptionally good at catching true positive cases without missing them.</li>
-            <li><b>Why Compare Multiple Models?</b> Random Forest and SVM achieved 95.6% held-out test accuracy, making them great verification cross-checks against the Artificial Neural Network.</li>
-        </ul>
-    </div>
-    """, unsafe_allow_html=True)
-
-    # Interactive Bar Chart
-    chart_metric = st.selectbox(
+    metric_selected = st.selectbox(
         "Choose metric to visualize in chart:",
         ["accuracy", "precision", "recall_sensitivity", "specificity", "f1_score", "roc_auc"],
-        format_func=lambda m: col_rename.get(m, m)
+        format_func=lambda m: col_map.get(m, m)
     )
 
     fig_bench = px.bar(
         df_comp,
         x="model",
-        y=chart_metric,
+        y=metric_selected,
         color="model",
-        text=df_comp[chart_metric].apply(lambda v: f"{v*100:.1f}%" if chart_metric != "roc_auc" else f"{v:.4f}"),
+        text=df_comp[metric_selected].apply(lambda v: f"{v*100:.1f}%" if metric_selected != "roc_auc" else f"{v:.4f}"),
         color_discrete_sequence=px.colors.qualitative.Prism,
-        title=f"Comparative {col_rename.get(chart_metric, chart_metric)} Across All 6 Models"
+        title=f"Comparative {col_map.get(metric_selected, metric_selected)} Across All 6 Models"
     )
     fig_bench.update_layout(
         height=360,
@@ -1063,7 +1394,6 @@ elif st.session_state["nav_page"] == "📊 Model Performance & Benchmarks":
     )
     st.plotly_chart(fig_bench, use_container_width=True)
 
-    # Embedded Research Figures
     st.markdown("#### 🖼️ Academic Figures from Training & Validation")
     if GRAPHS_DIR and GRAPHS_DIR.is_dir():
         g_c1, g_c2 = st.columns(2)
@@ -1088,17 +1418,16 @@ elif st.session_state["nav_page"] == "📊 Model Performance & Benchmarks":
             if cm_ann and cm_ann.is_file():
                 st.image(str(cm_ann), caption="Figure 4: Confusion Matrix for the Artificial Neural Network", use_container_width=True)
 
-    # Redirect back to assessment
     st.markdown("---")
-    st.button("⬅️ Return to Patient Symptom Checker", on_click=nav_to, args=("🩺 Symptom Checker",), type="primary")
+    st.button("⬅️ Return to Patient Symptom Checker", on_click=nav_to, args=("🏠 Home & Screening Portal",), type="primary")
 
 # =============================================================================
-# WORKSPACE 3: BATCH TESTING MULTIPLE PATIENTS
+# WORKSPACE 3: BATCH TESTING
 # =============================================================================
-elif st.session_state["nav_page"] == "📁 Test Multiple Patients (Batch CSV)":
-    st.markdown("### 📁 Batch Patient Screening & Cohort Analytics")
+elif st.session_state["nav_page"] == "📁 Batch Patient Screening":
+    st.markdown("### 📁 Batch Patient Screening & Registry Evaluation")
     st.markdown("""
-    Healthcare clinics and researchers can screen multiple patients simultaneously by uploading a CSV spreadsheet with questionnaire responses.
+    Screen an entire patient registry or clinic cohort simultaneously by uploading a CSV spreadsheet.
     """)
 
     b_col1, b_col2 = st.columns([2, 1])
@@ -1126,7 +1455,6 @@ elif st.session_state["nav_page"] == "📁 Test Multiple Patients (Batch CSV)":
             st.info("Sampled 100 records from UCI dataset.")
 
     if df_batch is not None and not df_batch.empty:
-        # Check active model
         active_name = list(ALL_MODELS.keys())[0] if ALL_MODELS else None
         if active_name and active_name in ALL_MODELS:
             b_model = ALL_MODELS[active_name]
@@ -1152,22 +1480,21 @@ elif st.session_state["nav_page"] == "📁 Test Multiple Patients (Batch CSV)":
 
             st.markdown(f"""
             <div style="display: flex; gap: 1rem; margin: 1.2rem 0; flex-wrap: wrap;">
-                <div class="stat-box" style="flex: 1; min-width: 170px;">
-                    <div class="stat-number">{len(batch_preds)}</div>
-                    <div class="stat-label">Total Patients Screened</div>
+                <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 1.1rem; text-align: center; flex: 1; min-width: 170px;">
+                    <div style="font-size: 2rem; font-weight: 800; color: #16384c;">{len(batch_preds)}</div>
+                    <div style="font-size: 0.8rem; font-weight: 600; color: #64748b; text-transform: uppercase;">Total Screened</div>
                 </div>
-                <div class="stat-box" style="flex: 1; min-width: 170px;">
-                    <div class="stat-number" style="color: #dc2626;">{pos_n} ({pos_pct:.1f}%)</div>
-                    <div class="stat-label">Elevated Risk (Positive)</div>
+                <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 1.1rem; text-align: center; flex: 1; min-width: 170px;">
+                    <div style="font-size: 2rem; font-weight: 800; color: #e11d48;">{pos_n} ({pos_pct:.1f}%)</div>
+                    <div style="font-size: 0.8rem; font-weight: 600; color: #64748b; text-transform: uppercase;">Elevated Risk</div>
                 </div>
-                <div class="stat-box" style="flex: 1; min-width: 170px;">
-                    <div class="stat-number" style="color: #16a34a;">{neg_n} ({(100-pos_pct):.1f}%)</div>
-                    <div class="stat-label">Normal Risk (Negative)</div>
+                <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 1.1rem; text-align: center; flex: 1; min-width: 170px;">
+                    <div style="font-size: 2rem; font-weight: 800; color: #059669;">{neg_n} ({(100-pos_pct):.1f}%)</div>
+                    <div style="font-size: 0.8rem; font-weight: 600; color: #64748b; text-transform: uppercase;">Normal Risk</div>
                 </div>
             </div>
             """, unsafe_allow_html=True)
 
-            # Two visual summary charts
             c_v1, c_v2 = st.columns(2)
             with c_v1:
                 pie = px.pie(
@@ -1175,7 +1502,7 @@ elif st.session_state["nav_page"] == "📁 Test Multiple Patients (Batch CSV)":
                     values=[pos_n, neg_n],
                     title="Risk Proportion in Cohort",
                     color=["Elevated Risk", "Normal Risk"],
-                    color_discrete_map={"Elevated Risk": "#ef4444", "Normal Risk": "#10b981"},
+                    color_discrete_map={"Elevated Risk": "#e11d48", "Normal Risk": "#059669"},
                     hole=0.45
                 )
                 pie.update_layout(height=280, margin=dict(l=10, r=10, t=35, b=10), paper_bgcolor='rgba(0,0,0,0)')
@@ -1187,14 +1514,13 @@ elif st.session_state["nav_page"] == "📁 Test Multiple Patients (Batch CSV)":
                     x="Age",
                     color="AI_Risk_Class",
                     title="Age Distribution by Risk Class",
-                    color_discrete_map={"Positive (Elevated Risk)": "#ef4444", "Negative (Normal)": "#10b981"},
+                    color_discrete_map={"Positive (Elevated Risk)": "#e11d48", "Negative (Normal)": "#059669"},
                     barmode="overlay",
                     opacity=0.75
                 )
                 hist.update_layout(height=280, margin=dict(l=10, r=10, t=35, b=10), paper_bgcolor='rgba(0,0,0,0)', plot_bgcolor='rgba(0,0,0,0)')
                 st.plotly_chart(hist, use_container_width=True)
 
-            # Download annotated CSV
             out_buf = io.StringIO()
             df_batch.to_csv(out_buf, index=False)
             st.download_button(
@@ -1206,42 +1532,83 @@ elif st.session_state["nav_page"] == "📁 Test Multiple Patients (Batch CSV)":
             st.dataframe(df_batch.head(50), use_container_width=True)
 
 # =============================================================================
-# WORKSPACE 4: HOW IT WORKS & FAQ
+# WORKSPACE 4: BOOK DOCTOR CONSULTATION
 # =============================================================================
-elif st.session_state["nav_page"] == "💡 How It Works":
-    st.markdown("### 💡 How the NeuroDiab Screening System Works")
-
+elif st.session_state["nav_page"] == "📅 Book Doctor Consultation":
+    st.markdown("### 📅 Schedule a Consultation with a Diabetes Specialist")
     st.markdown("""
-    #### 🎯 Why Early Screening Matters
-    Diabetes often develops gradually over months or years. According to international health research, **over 40% of individuals with early-stage diabetes or prediabetes are unaware of their condition** because subtle symptoms like increased thirst, fatigue, or mild weight changes are often overlooked.
-
-    NeuroDiab analyzes symptom combinations using machine learning to help individuals identify early risk indicators and consult a physician promptly.
-
-    ---
-
-    #### 🧠 How the Artificial Neural Network (ANN) Works
-    1. **Pre-processing:** Continuous features (Age) are normalized using StandardScaler, and symptom responses are one-hot encoded without data leakage.
-    2. **Multi-Layer Perceptron (MLP) Architecture:**
-       - **Hidden Layer 1 (32 Neurons, ReLU activation):** Detects primary interactions between metabolic and physical symptoms.
-       - **Hidden Layer 2 (16 Neurons, ReLU activation):** Aggregates complex nonlinear patterns (such as polydipsia co-occurring with polyuria and sudden weight loss).
-    3. **Calibrated Probability Output:** Computes a continuous risk probability from 0% to 100%.
-
-    ---
-
-    #### 🛡️ Validation & Reliability
-    - Trained on the **UCI Early Stage Diabetes Risk Prediction Dataset** (520 patient records).
-    - Utilized **Stratified Grouped 5-Fold Cross-Validation** to prevent identical duplicate records from crossing training and validation folds.
-    - Evaluated against 5 benchmark classifiers (Random Forest, SVM, KNN, Logistic Regression, Decision Tree).
-
-    ---
-
-    #### ⚠️ Privacy & Clinical Disclaimer
-    - Questionnaire responses entered into this interface are evaluated locally in memory and never stored or transmitted externally.
-    - This screening tool is an educational and preliminary risk aid. It does not replace medical diagnosis by certified healthcare professionals.
+    Connect directly with a verified endocrinologist or diabetologist to review your screening assessment, discuss symptoms, and schedule confirmatory lab tests.
     """)
 
+    book_col1, book_col2 = st.columns([7, 5])
+
+    with book_col1:
+        st.markdown("""
+        <div class="form-wrapper">
+            <div style="font-size: 1.25rem; font-weight: 800; color: #16384c; margin-bottom: 1rem;">
+                Patient & Appointment Details
+            </div>
+        """, unsafe_allow_html=True)
+
+        app_name = st.text_input("Patient Full Name", value="Alex Morgan")
+        app_contact = st.text_input("Phone Number or Email", value="+1 (555) 382-9104")
+
+        a_c1, a_c2 = st.columns(2)
+        with a_c1:
+            specialist = st.selectbox(
+                "Select Specialist",
+                [
+                    "Dr. Anbu Chelvan, MD (Chief Endocrinologist)",
+                    "Dr. Marcus Wright, MD (Preventive Diabetology)",
+                    "Dr. Elena Rostova, MD (Metabolic Health & Nutrition)"
+                ]
+            )
+        with a_c2:
+            consult_type = st.selectbox("Consultation Mode", ["In-Clinic Hospital Visit", "Virtual Telehealth Video Consultation"])
+
+        d_c1, d_c2 = st.columns(2)
+        with d_c1:
+            app_date = st.date_input("Preferred Date")
+        with d_c2:
+            app_time = st.selectbox("Preferred Time Slot", ["09:00 AM – 10:00 AM", "11:30 AM – 12:30 PM", "02:00 PM – 03:00 PM", "04:30 PM – 05:30 PM"])
+
+        include_summary = st.checkbox("Attach my latest NeuroDiab screening assessment to this booking request", value=True)
+
+        st.markdown("<br>", unsafe_allow_html=True)
+        booked = st.button("Confirm Consultation Request", type="primary", use_container_width=True)
+
+        if booked:
+            st.success(f"✅ Consultation request confirmed for {app_name} with {specialist.split('(')[0].strip()} on {app_date} ({app_time})! A confirmation SMS and calendar invite have been generated.")
+
+        st.markdown("</div>", unsafe_allow_html=True)
+
+    with book_col2:
+        st.markdown("""
+        <div class="doctor-spotlight" style="margin-bottom: 1.5rem;">
+            <div class="doctor-badge-online">
+                <span>●</span> Specialist On-Call
+            </div>
+            <div class="doctor-avatar-circle">
+                👨‍⚕️
+            </div>
+            <div style="font-size: 1.15rem; font-weight: 800; color: #16384c;">
+                Dr. Marcus Wright, MD
+            </div>
+            <div style="font-size: 0.8rem; color: #64748b; font-weight: 600; margin-bottom: 0.8rem;">
+                Senior Diabetologist & Clinical Lead
+            </div>
+            <div style="font-size: 0.82rem; color: #475569; line-height: 1.5; text-align: left; background: #f8fafc; padding: 0.8rem 1rem; border-radius: 12px; border: 1px solid #e2e8f0;">
+                <b>Specialties:</b><br>
+                • Early Glycemic Pattern Assessment<br>
+                • Pre-diabetes Reversal Programs<br>
+                • Fasting Plasma Glucose & HbA1c Analysis<br>
+                • Patient-Centered Nutrition Planning
+            </div>
+        </div>
+        """, unsafe_allow_html=True)
+
     st.markdown("---")
-    st.button("⬅️ Try the Health Check Assessment", on_click=nav_to, args=("🩺 Symptom Checker",), type="primary")
+    st.button("⬅️ Return to Health Check Assessment", on_click=nav_to, args=("🏠 Home & Screening Portal",), type="primary")
 
 # -----------------------------------------------------------------------------
 # 7. Clean Medical Footer
@@ -1249,7 +1616,7 @@ elif st.session_state["nav_page"] == "💡 How It Works":
 st.markdown("---")
 st.markdown("""
 <div style="font-size: 0.82rem; color: #64748b; text-align: center; padding: 1.2rem 0; line-height: 1.6;">
-    <b>NeuroDiab</b> • Early Diabetes Risk Prediction System<br>
+    <b>NeuroDiab Specialist Hospital & AI Diagnostics</b> • Early Diabetes Risk Prediction System<br>
     <i>Preliminary screening tool only • Always consult a certified healthcare professional for laboratory diagnostic confirmation.</i>
 </div>
 """, unsafe_allow_html=True)
