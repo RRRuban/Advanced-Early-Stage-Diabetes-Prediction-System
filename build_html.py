@@ -1,1530 +1,1253 @@
+"""Generate self-contained NeuroDiab web portal as index.html (GitHub Pages) & NeuroDiab_Portal.html."""
 import json
 from pathlib import Path
 
-bundle_path = Path(r"C:\Users\ABARNI\.gemini\antigravity\scratch\Diabetes-Prediction-System\NeuroDiab_Review1_Code_Graphs\site_bundle.json")
-with open(bundle_path, encoding="utf-8") as f:
-    bundle = json.load(f)
+REPO = Path(__file__).resolve().parent
+BUNDLE_PATH = REPO / "NeuroDiab_Review1_Code_Graphs" / "site_bundle.json"
+bundle = json.loads(BUNDLE_PATH.read_text(encoding="utf-8"))
 
 doctor_b64 = bundle["doctor_img"]
-bundle_json = json.dumps(bundle)
+bundle_json = json.dumps(bundle, separators=(",", ":"))
 
 html_content = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>NeuroDiab | Specialist AI Health Diagnostics</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <style>
-        :root {{
-            --primary-blue: #275a75;
-            --secondary-blue: #4f7e9b;
-            --soft-blue: #93bfcf;
-            --light-bg: #f7fafc;
-            --card-white: #ffffff;
-            --accent-emerald: #059669;
-            --accent-rose: #e11d48;
-            --accent-amber: #d97706;
-            --text-dark: #16384c;
-            --text-muted: #64748b;
-            --border-color: #e2e8f0;
-        }}
-        * {{ box-sizing: border-box; margin: 0; padding: 0; }}
-        body {{
-            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-            background-color: var(--light-bg);
-            color: var(--text-dark);
-            line-height: 1.5;
-            padding: 1.2rem 1.5rem 3rem;
-        }}
-        .container {{
-            max-width: 1320px;
-            margin: 0 auto;
-        }}
-        .hospital-navbar {{
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background: #ffffff;
-            padding: 0.85rem 1.8rem;
-            border-radius: 18px;
-            box-shadow: 0 4px 16px -2px rgba(39, 90, 117, 0.06);
-            border: 1px solid var(--border-color);
-            margin-bottom: 1.5rem;
-            flex-wrap: wrap;
-            gap: 1rem;
-        }}
-        .brand-logo {{
-            display: flex;
-            align-items: center;
-            gap: 0.6rem;
-            font-size: 1.35rem;
-            font-weight: 800;
-            color: var(--primary-blue);
-            letter-spacing: -0.02em;
-        }}
-        .brand-pill {{
-            background: #e6f2f7;
-            color: var(--primary-blue);
-            font-size: 0.72rem;
-            font-weight: 700;
-            padding: 0.2rem 0.65rem;
-            border-radius: 9999px;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-        }}
-        .nav-links {{
-            display: flex;
-            gap: 0.4rem;
-            background: #f1f5f9;
-            padding: 0.3rem;
-            border-radius: 12px;
-        }}
-        .nav-tab {{
-            padding: 0.5rem 1rem;
-            border-radius: 9px;
-            font-size: 0.86rem;
-            font-weight: 600;
-            color: var(--text-muted);
-            border: none;
-            background: transparent;
-            cursor: pointer;
-            transition: all 0.2s ease;
-        }}
-        .nav-tab.active {{
-            background: #ffffff;
-            color: var(--primary-blue);
-            box-shadow: 0 2px 6px rgba(0,0,0,0.06);
-            font-weight: 700;
-        }}
-        .btn-consult {{
-            background: var(--primary-blue);
-            color: #ffffff;
-            font-weight: 700;
-            padding: 0.55rem 1.2rem;
-            border-radius: 12px;
-            border: none;
-            cursor: pointer;
-            font-size: 0.86rem;
-            transition: background 0.2s;
-        }}
-        .btn-consult:hover {{ background: #1c455c; }}
-        
-        .hero-container {{
-            display: grid;
-            grid-template-columns: 2fr 1fr;
-            gap: 1.5rem;
-            margin-bottom: 1.8rem;
-        }}
-        @media (max-width: 960px) {{
-            .hero-container {{ grid-template-columns: 1fr; }}
-        }}
-        .hero-banner {{
-            background: linear-gradient(135deg, #e4eff5 0%, #d4e7f1 50%, #c4dfed 100%);
-            border-radius: 26px;
-            padding: 2.4rem 2.8rem;
-            position: relative;
-            overflow: hidden;
-            border: 1px solid rgba(255, 255, 255, 0.8);
-            box-shadow: 0 12px 30px -8px rgba(39, 90, 117, 0.12);
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-        }}
-        .hero-banner::after {{
-            content: '';
-            position: absolute;
-            top: -40px;
-            right: -40px;
-            width: 280px;
-            height: 280px;
-            background: radial-gradient(circle, rgba(255, 255, 255, 0.6) 0%, transparent 70%);
-            border-radius: 50%;
-            pointer-events: none;
-        }}
-        .hero-headline {{
-            font-size: 2.6rem;
-            font-weight: 800;
-            color: #16384c;
-            line-height: 1.15;
-            letter-spacing: -0.03em;
-            margin-bottom: 0.9rem;
-        }}
-        .hero-subheadline {{
-            font-size: 1.02rem;
-            color: #475569;
-            line-height: 1.55;
-            max-width: 620px;
-            margin-bottom: 1.6rem;
-        }}
-        .hero-actions {{
-            display: flex;
-            gap: 0.8rem;
-            margin-bottom: 1.8rem;
-            flex-wrap: wrap;
-        }}
-        .btn-primary-action {{
-            background: #e11d48;
-            color: #ffffff;
-            font-weight: 700;
-            font-size: 0.9rem;
-            padding: 0.7rem 1.4rem;
-            border-radius: 12px;
-            border: none;
-            cursor: pointer;
-            box-shadow: 0 4px 12px rgba(225, 29, 72, 0.25);
-            transition: transform 0.15s, background 0.15s;
-        }}
-        .btn-primary-action:hover {{ background: #be123c; transform: translateY(-1px); }}
-        .btn-secondary-action {{
-            background: #ffffff;
-            color: var(--primary-blue);
-            font-weight: 700;
-            font-size: 0.9rem;
-            padding: 0.7rem 1.4rem;
-            border-radius: 12px;
-            border: 1px solid #cbd5e1;
-            cursor: pointer;
-            transition: all 0.15s;
-        }}
-        .btn-secondary-action:hover {{ background: #f8fafc; border-color: var(--primary-blue); }}
-        
-        .metric-ribbon {{
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 1rem;
-            padding-top: 1.4rem;
-            border-top: 1px solid rgba(39, 90, 117, 0.15);
-        }}
-        .metric-cell {{ text-align: left; }}
-        .metric-big-num {{
-            font-size: 1.9rem;
-            font-weight: 800;
-            color: #16384c;
-            line-height: 1;
-        }}
-        .metric-label-text {{
-            font-size: 0.8rem;
-            font-weight: 600;
-            color: #64748b;
-            margin-top: 0.3rem;
-        }}
-        
-        .doctor-spotlight {{
-            background: #ffffff;
-            border-radius: 22px;
-            padding: 1.6rem;
-            box-shadow: 0 10px 25px -4px rgba(39, 90, 117, 0.1);
-            border: 1px solid var(--border-color);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            text-align: center;
-            justify-content: center;
-        }}
-        .doctor-badge-online {{
-            display: inline-flex;
-            align-items: center;
-            gap: 0.4rem;
-            background: #eafaf1;
-            color: #059669;
-            font-size: 0.74rem;
-            font-weight: 700;
-            padding: 0.25rem 0.65rem;
-            border-radius: 9999px;
-            border: 1px solid #a7f3d0;
-            margin-bottom: 0.6rem;
-        }}
-        .doctor-avatar-circle {{
-            width: 125px;
-            height: 125px;
-            border-radius: 50%;
-            background: linear-gradient(135deg, #93bfcf 0%, #275a75 100%);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            overflow: hidden;
-            margin-bottom: 0.9rem;
-            border: 4px solid #ffffff;
-            box-shadow: 0 6px 14px rgba(39, 90, 117, 0.18);
-        }}
-        .doctor-avatar-circle img {{
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            object-position: top center;
-        }}
-        .doctor-name {{
-            font-size: 1.25rem;
-            font-weight: 800;
-            color: #16384c;
-        }}
-        .doctor-role {{
-            font-size: 0.8rem;
-            color: #64748b;
-            font-weight: 600;
-            margin-bottom: 0.8rem;
-        }}
-        .doctor-quote {{
-            font-size: 0.82rem;
-            color: #475569;
-            line-height: 1.5;
-            background: #f8fafc;
-            padding: 0.8rem 1rem;
-            border-radius: 12px;
-            border: 1px solid var(--border-color);
-        }}
-        
-        .filter-panel {{
-            background: #6096b4;
-            border-radius: 18px;
-            padding: 1.1rem 1.6rem;
-            margin-bottom: 2rem;
-            box-shadow: 0 8px 20px -3px rgba(96, 150, 180, 0.25);
-            color: #ffffff;
-        }}
-        .filter-panel-title {{
-            font-size: 0.92rem;
-            font-weight: 700;
-            margin-bottom: 0.6rem;
-            letter-spacing: 0.02em;
-        }}
-        .filter-controls {{
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)) 120px;
-            gap: 0.8rem;
-            align-items: center;
-        }}
-        .filter-controls select, .filter-controls button {{
-            padding: 0.6rem 0.9rem;
-            border-radius: 10px;
-            border: 1px solid rgba(255, 255, 255, 0.4);
-            font-family: inherit;
-            font-size: 0.85rem;
-        }}
-        .filter-controls select {{
-            background: #ffffff;
-            color: #16384c;
-            font-weight: 500;
-        }}
-        .filter-controls button {{
-            background: #16384c;
-            color: #ffffff;
-            font-weight: 700;
-            border: none;
-            cursor: pointer;
-            transition: background 0.15s;
-        }}
-        .filter-controls button:hover {{ background: #0e2432; }}
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NeuroDiab | Specialist AI Diabetes Risk Screening Portal</title>
+  <meta name="description" content="Early diabetes risk screening powered by client-side ANN, SVM, Logistic Regression, and Decision Tree models." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {{
+      --primary: #275a75;
+      --primary-dark: #16384c;
+      --secondary: #4f7e9b;
+      --steel: #6096b4;
+      --soft: #93bfcf;
+      --bg: #f3f7fa;
+      --card: #ffffff;
+      --emerald: #059669;
+      --rose: #e11d48;
+      --amber: #d97706;
+      --muted: #5a6f82;
+      --border: #dbe6ee;
+      --shadow: 0 10px 28px -10px rgba(39, 90, 117, 0.14);
+    }}
+    * {{ box-sizing: border-box; margin: 0; padding: 0; }}
+    body {{
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(180deg, #f3f7fa 0%, #f8fbfd 50%, #f2f7fa 100%);
+      color: var(--primary-dark);
+      line-height: 1.5;
+      padding: 1rem 1.25rem 3rem;
+    }}
+    .container {{ max-width: 1340px; margin: 0 auto; }}
 
-        .category-section-title {{
-            text-align: center;
-            margin-bottom: 0.4rem;
-        }}
-        .category-title {{
-            font-size: 1.55rem;
-            font-weight: 800;
-            color: #16384c;
-        }}
-        .category-subtitle {{
-            font-size: 0.92rem;
-            color: #64748b;
-            margin-bottom: 1.4rem;
-        }}
-        .organ-grid {{
-            display: grid;
-            grid-template-columns: repeat(6, 1fr);
-            gap: 1rem;
-            margin-bottom: 2rem;
-        }}
-        @media (max-width: 900px) {{
-            .organ-grid {{ grid-template-columns: repeat(3, 1fr); }}
-        }}
-        @media (max-width: 500px) {{
-            .organ-grid {{ grid-template-columns: repeat(2, 1fr); }}
-        }}
-        .organ-card {{
-            background: #ffffff;
-            border: 1px solid var(--border-color);
-            border-radius: 20px;
-            padding: 1.3rem 0.8rem;
-            text-align: center;
-            box-shadow: 0 4px 12px -2px rgba(39, 90, 117, 0.05);
-            transition: all 0.25s ease;
-            cursor: pointer;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 0.4rem;
-        }}
-        .organ-card:hover {{
-            transform: translateY(-4px);
-            box-shadow: 0 10px 20px -3px rgba(39, 90, 117, 0.12);
-            border-color: #93bfcf;
-        }}
-        .organ-icon-circle {{
-            width: 60px;
-            height: 60px;
-            border-radius: 50%;
-            background: #eef6fa;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.7rem;
-            margin-bottom: 0.3rem;
-            border: 2px dashed #93bfcf;
-        }}
-        .organ-label {{
-            font-size: 0.9rem;
-            font-weight: 700;
-            color: #16384c;
-        }}
-        .organ-subtext {{
-            font-size: 0.74rem;
-            color: #64748b;
-        }}
+    /* Navbar */
+    .navbar {{
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 0.78rem 1.35rem;
+      box-shadow: 0 6px 20px -6px rgba(39, 90, 117, 0.08);
+      margin-bottom: 1.35rem;
+      position: sticky;
+      top: 0.6rem;
+      z-index: 40;
+    }}
+    .brand {{ display: flex; align-items: center; gap: 0.55rem; font-size: 1.3rem; font-weight: 800; color: var(--primary); letter-spacing: -0.02em; }}
+    .brand-pill {{ background: #e6f2f7; color: var(--primary); font-size: 0.66rem; font-weight: 800; padding: 0.2rem 0.58rem; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.05em; }}
+    .nav-tabs {{ display: flex; gap: 0.28rem; background: #f1f6f9; padding: 0.28rem; border-radius: 12px; flex-wrap: wrap; }}
+    .nav-tab {{
+      border: none; background: transparent; color: #4b6577; font-family: inherit;
+      font-size: 0.85rem; font-weight: 700; padding: 0.48rem 0.9rem; border-radius: 9px;
+      cursor: pointer; transition: all 0.16s ease;
+    }}
+    .nav-tab:hover {{ color: var(--primary); }}
+    .nav-tab.active {{ background: #fff; color: var(--primary); box-shadow: 0 2px 8px rgba(39, 90, 117, 0.12); }}
 
-        .form-wrapper {{
-            background: #ffffff;
-            border-radius: 20px;
-            padding: 2rem;
-            border: 1px solid var(--border-color);
-            box-shadow: 0 4px 16px -2px rgba(39, 90, 117, 0.05);
-            margin-bottom: 1.8rem;
-        }}
-        .presets-row {{
-            display: flex;
-            gap: 0.5rem;
-            flex-wrap: wrap;
-            margin-bottom: 1.2rem;
-        }}
-        .preset-chip {{
-            padding: 0.45rem 0.85rem;
-            border-radius: 9999px;
-            font-size: 0.8rem;
-            font-weight: 600;
-            border: 1px solid #cbd5e1;
-            background: #f8fafc;
-            color: #1e293b;
-            cursor: pointer;
-            transition: all 0.15s;
-        }}
-        .preset-chip:hover {{
-            background: #e2e8f0;
-            border-color: #94a3b8;
-        }}
-        .chip-danger {{ background: #ffe4e6; border-color: #fca5a5; color: #9f1239; }}
-        .chip-success {{ background: #dcfce7; border-color: #86efac; color: #14532d; }}
-        .chip-warning {{ background: #fef3c7; border-color: #fde047; color: #713f12; }}
-        .chip-purple {{ background: #f3e8ff; border-color: #d8b4fe; color: #581c87; }}
-        
-        .form-grid {{
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 2rem;
-        }}
-        @media (max-width: 820px) {{
-            .form-grid {{ grid-template-columns: 1fr; }}
-        }}
-        .section-header {{
-            font-size: 1.15rem;
-            font-weight: 800;
-            color: #16384c;
-            margin-bottom: 1rem;
-            padding-bottom: 0.4rem;
-            border-bottom: 2px solid #eef2f6;
-        }}
-        .symptom-card {{
-            background: #fbfcfe;
-            border: 1px solid #edf2f7;
-            border-radius: 12px;
-            padding: 0.85rem 1rem;
-            margin-bottom: 0.75rem;
-            transition: border-color 0.15s;
-        }}
-        .symptom-card:hover {{ border-color: #cbd5e1; }}
-        .symptom-name {{
-            font-size: 0.92rem;
-            font-weight: 700;
-            color: #16384c;
-            margin-bottom: 0.2rem;
-        }}
-        .symptom-question {{
-            font-size: 0.78rem;
-            color: #64748b;
-            margin-bottom: 0.6rem;
-            line-height: 1.4;
-        }}
-        .radio-pills {{
-            display: flex;
-            gap: 0.5rem;
-        }}
-        .radio-label {{
-            display: inline-flex;
-            align-items: center;
-            gap: 0.35rem;
-            font-size: 0.82rem;
-            font-weight: 600;
-            color: #334155;
-            cursor: pointer;
-            background: #ffffff;
-            padding: 0.35rem 0.8rem;
-            border-radius: 8px;
-            border: 1px solid #cbd5e1;
-            transition: all 0.15s;
-        }}
-        .radio-label:has(input:checked) {{
-            background: var(--primary-blue);
-            color: #ffffff;
-            border-color: var(--primary-blue);
-        }}
-        .radio-label input {{ display: none; }}
+    /* Buttons */
+    .btn {{
+      font-family: inherit; font-weight: 700; font-size: 0.88rem; border-radius: 11px;
+      padding: 0.62rem 1.15rem; cursor: pointer; border: 1px solid var(--border);
+      background: #fff; color: var(--primary-dark); transition: all 0.16s ease;
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+    }}
+    .btn:hover {{ border-color: var(--steel); transform: translateY(-1px); }}
+    .btn-primary {{
+      background: linear-gradient(135deg, #275a75 0%, #3a7594 100%);
+      color: #fff; border: none; box-shadow: 0 6px 14px -4px rgba(39, 90, 117, 0.35);
+    }}
+    .btn-primary:hover {{ filter: brightness(1.06); }}
+    .btn-danger {{
+      background: linear-gradient(135deg, #e11d48 0%, #be123c 100%);
+      color: #fff; border: none; box-shadow: 0 6px 14px -4px rgba(225, 29, 72, 0.32);
+    }}
 
-        .slider-wrapper {{
-            margin-bottom: 1.2rem;
-        }}
-        .slider-wrapper label {{
-            display: flex;
-            justify-content: space-between;
-            font-size: 0.9rem;
-            font-weight: 700;
-            color: #16384c;
-            margin-bottom: 0.4rem;
-        }}
-        .slider-wrapper input[type="range"] {{
-            width: 100%;
-            height: 7px;
-            background: #cbd5e1;
-            border-radius: 5px;
-            outline: none;
-        }}
+    /* Workspaces */
+    .page {{ display: none; }}
+    .page.active {{ display: block; animation: fadeIn 0.22s ease; }}
+    @keyframes fadeIn {{ from {{ opacity: 0; transform: translateY(5px); }} to {{ opacity: 1; transform: translateY(0); }} }}
 
-        .result-box {{
-            border-radius: 20px;
-            padding: 1.8rem;
-            margin: 1.8rem 0;
-            display: none;
-            box-shadow: 0 8px 24px -4px rgba(0,0,0,0.08);
-            animation: fadeIn 0.3s ease;
-        }}
-        @keyframes fadeIn {{
-            from {{ opacity: 0; transform: translateY(6px); }}
-            to {{ opacity: 1; transform: translateY(0); }}
-        }}
-        .result-high {{
-            background: #fff1f2;
-            border: 2px solid #fecdd3;
-            border-left: 7px solid #e11d48;
-            color: #881337;
-        }}
-        .result-low {{
-            background: #f0fdf4;
-            border: 2px solid #bbf7d0;
-            border-left: 7px solid #059669;
-            color: #14532d;
-        }}
-        .result-layout {{
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 1.5rem;
-            flex-wrap: wrap;
-        }}
-        .result-score-badge {{
-            padding: 1rem 1.8rem;
-            border-radius: 16px;
-            text-align: center;
-            min-width: 150px;
-        }}
-        .badge-high {{ background: rgba(225, 29, 72, 0.1); border: 2px solid #fda4af; }}
-        .badge-low {{ background: rgba(5, 150, 105, 0.1); border: 2px solid #a7f3d0; }}
-        .score-val {{
-            font-size: 2.6rem;
-            font-weight: 900;
-            line-height: 1;
-            margin: 0.2rem 0;
-        }}
+    /* Hero */
+    .hero-grid {{ display: grid; grid-template-columns: 7.2fr 3.8fr; gap: 1.35rem; margin-bottom: 1.35rem; }}
+    @media (max-width: 960px) {{ .hero-grid {{ grid-template-columns: 1fr; }} }}
+    .hero-card {{
+      background: linear-gradient(135deg, #e5f0f6 0%, #d4e7f1 55%, #c5dfec 100%);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      border-radius: 26px; padding: 2.2rem 2.4rem 1.8rem;
+      box-shadow: var(--shadow); display: flex; flex-direction: column; justify-content: space-between;
+    }}
+    .eyebrow {{
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      background: rgba(255, 255, 255, 0.8); color: var(--primary);
+      font-size: 0.76rem; font-weight: 700; padding: 0.26rem 0.75rem;
+      border-radius: 999px; margin-bottom: 0.9rem; width: fit-content;
+      border: 1px solid rgba(39, 90, 117, 0.12);
+    }}
+    .hero-title {{ font-size: clamp(1.9rem, 3.2vw, 2.55rem); font-weight: 800; line-height: 1.13; letter-spacing: -0.03em; margin-bottom: 0.85rem; }}
+    .hero-sub {{ font-size: 1rem; color: #3f586b; max-width: 640px; margin-bottom: 1.35rem; }}
+    .hero-actions {{ display: flex; flex-wrap: wrap; gap: 0.65rem; margin-bottom: 1.4rem; }}
+    .metric-ribbon {{
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem;
+      padding-top: 1.25rem; border-top: 1px solid rgba(39, 90, 117, 0.14);
+    }}
+    @media (max-width: 580px) {{ .metric-ribbon {{ grid-template-columns: repeat(2, 1fr); }} }}
+    .metric-num {{ font-size: 1.8rem; font-weight: 800; line-height: 1.05; }}
+    .metric-lbl {{ font-size: 0.79rem; font-weight: 600; color: #4b6577; margin-top: 0.25rem; }}
 
-        .services-banner {{
-            background: linear-gradient(135deg, #6096b4 0%, #4f7e9b 100%);
-            border-radius: 24px;
-            padding: 2.4rem;
-            color: #ffffff;
-            margin-top: 2.5rem;
-            margin-bottom: 2rem;
-        }}
-        .service-grid {{
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 1rem;
-            margin-top: 1.5rem;
-        }}
-        @media (max-width: 900px) {{
-            .service-grid {{ grid-template-columns: repeat(2, 1fr); }}
-        }}
-        @media (max-width: 550px) {{
-            .service-grid {{ grid-template-columns: 1fr; }}
-        }}
-        .service-card {{
-            background: #ffffff;
-            border-radius: 16px;
-            padding: 1.3rem;
-            color: #16384c;
-            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.06);
-            border: 1px solid var(--border-color);
-        }}
-        .service-card-title {{
-            font-size: 1rem;
-            font-weight: 700;
-            color: var(--primary-blue);
-            margin-bottom: 0.4rem;
-            display: flex;
-            align-items: center;
-            gap: 0.4rem;
-        }}
-        .service-card-text {{
-            font-size: 0.82rem;
-            color: #475569;
-            line-height: 1.5;
-        }}
+    /* Doctor Spotlight Card */
+    .doctor-card {{
+      background: #fff; border: 1px solid var(--border); border-radius: 26px;
+      padding: 1.55rem 1.4rem; box-shadow: var(--shadow);
+      display: flex; flex-direction: column; align-items: center; text-align: center; justify-content: center;
+    }}
+    .online-pill {{
+      background: #eafaf1; color: var(--emerald); border: 1px solid #a7f3d0;
+      font-size: 0.73rem; font-weight: 700; padding: 0.24rem 0.7rem;
+      border-radius: 999px; margin-bottom: 0.85rem;
+    }}
+    .avatar-circle {{
+      width: 124px; height: 124px; border-radius: 50%;
+      background: linear-gradient(135deg, #93bfcf 0%, #275a75 100%);
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden; border: 4px solid #f4f8fb; font-size: 3.3rem;
+      box-shadow: 0 8px 18px rgba(39, 90, 117, 0.18); margin-bottom: 0.85rem;
+    }}
+    .avatar-circle img {{ width: 100%; height: 100%; object-fit: cover; object-position: top center; }}
+    .doc-name {{ font-size: 1.24rem; font-weight: 800; }}
+    .doc-role {{ font-size: 0.81rem; color: var(--muted); font-weight: 600; margin-bottom: 0.85rem; }}
+    .doc-quote {{
+      font-size: 0.83rem; color: #425a6c; background: #f6f9fc; border: 1px solid var(--border);
+      padding: 0.85rem 1rem; border-radius: 14px; width: 100%; margin-bottom: 0.9rem;
+    }}
 
-        .bench-table {{
-            width: 100%;
-            border-collapse: collapse;
-            background: #ffffff;
-            border-radius: 14px;
-            overflow: hidden;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.04);
-            margin: 1rem 0;
-        }}
-        .bench-table th, .bench-table td {{
-            padding: 0.8rem 1rem;
-            text-align: left;
-            border-bottom: 1px solid #e2e8f0;
-            font-size: 0.88rem;
-        }}
-        .bench-table th {{
-            background: #f1f5f9;
-            font-weight: 700;
-            color: #1e293b;
-        }}
-        .bench-table tr:hover {{ background: #f8fafc; }}
-        
-        .page-workspace {{ display: none; }}
-        .page-workspace.active {{ display: block; animation: fadeIn 0.25s ease; }}
-    </style>
+    /* Blue Filter Bar */
+    .filter-bar {{
+      background: linear-gradient(135deg, #5d94b2 0%, #487996 100%);
+      border-radius: 20px; padding: 1.05rem 1.4rem 1.2rem;
+      box-shadow: 0 10px 26px -8px rgba(72, 121, 150, 0.35);
+      margin-bottom: 1.65rem; color: #fff;
+    }}
+    .filter-title {{ font-size: 0.94rem; font-weight: 800; margin-bottom: 0.65rem; }}
+    .filter-grid {{ display: grid; grid-template-columns: repeat(4, 1fr) 150px; gap: 0.7rem; align-items: end; }}
+    @media (max-width: 900px) {{ .filter-grid {{ grid-template-columns: 1fr 1fr; }} }}
+    @media (max-width: 520px) {{ .filter-grid {{ grid-template-columns: 1fr; }} }}
+    .filter-field label {{ display: block; font-size: 0.74rem; font-weight: 700; margin-bottom: 0.3rem; color: #edf5f9; }}
+    .filter-field select {{
+      width: 100%; padding: 0.58rem 0.75rem; border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.5); font-family: inherit;
+      font-size: 0.85rem; font-weight: 600; color: var(--primary-dark); background: #fff;
+    }}
+
+    /* Organ Grid */
+    .section-head {{ text-align: center; margin-bottom: 1rem; }}
+    .section-head h2 {{ font-size: 1.6rem; font-weight: 800; letter-spacing: -0.02em; }}
+    .section-head p {{ font-size: 0.92rem; color: var(--muted); }}
+    .organ-grid {{ display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.85rem; margin-bottom: 1.5rem; }}
+    @media (max-width: 1000px) {{ .organ-grid {{ grid-template-columns: repeat(3, 1fr); }} }}
+    @media (max-width: 520px) {{ .organ-grid {{ grid-template-columns: repeat(2, 1fr); }} }}
+    .organ-card {{
+      background: #fff; border: 1px solid var(--border); border-radius: 18px;
+      padding: 1rem 0.7rem 0.85rem; text-align: center;
+      box-shadow: 0 4px 14px -4px rgba(39, 90, 117, 0.08);
+      cursor: pointer; transition: all 0.18s ease;
+    }}
+    .organ-card:hover {{ border-color: var(--steel); transform: translateY(-2px); }}
+    .organ-card.active {{ border: 2px solid var(--primary); background: #eef6fa; }}
+    .organ-icon {{
+      width: 56px; height: 56px; border-radius: 50%; background: #edf5fa;
+      border: 2px dashed #8bb7ca; display: flex; align-items: center; justify-content: center;
+      font-size: 1.65rem; margin: 0 auto 0.45rem;
+    }}
+    .organ-name {{ font-size: 0.88rem; font-weight: 800; }}
+    .organ-desc {{ font-size: 0.73rem; color: var(--muted); margin: 0.2rem 0 0.55rem; min-height: 2rem; }}
+
+    /* White Panel Cards */
+    .panel {{
+      background: #fff; border: 1px solid var(--border); border-radius: 22px;
+      padding: 1.75rem 1.9rem; box-shadow: 0 8px 24px -8px rgba(39, 90, 117, 0.08);
+      margin-bottom: 1.5rem;
+    }}
+    .panel-header {{ display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem; }}
+    .count-badge {{
+      background: #eef6fa; border: 1px solid #c6dfeb; border-radius: 12px;
+      padding: 0.5rem 1rem; text-align: center;
+    }}
+    .count-badge .lbl {{ font-size: 0.68rem; font-weight: 800; color: #4b6577; text-transform: uppercase; }}
+    .count-badge .val {{ font-size: 1.3rem; font-weight: 800; color: var(--primary); }}
+
+    /* Presets */
+    .preset-row {{ display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }}
+    .chip {{
+      border: 1px solid #cbd5e1; background: #f8fafc; color: #1e293b;
+      font-family: inherit; font-size: 0.8rem; font-weight: 700;
+      padding: 0.44rem 0.88rem; border-radius: 999px; cursor: pointer; transition: all 0.14s ease;
+    }}
+    .chip:hover {{ filter: brightness(0.95); }}
+    .chip-red {{ background: #ffe4e6; border-color: #fda4af; color: #9f1239; }}
+    .chip-green {{ background: #dcfce7; border-color: #86efac; color: #14532d; }}
+    .chip-amber {{ background: #fef3c7; border-color: #fcd34d; color: #78350f; }}
+    .chip-purple {{ background: #f3e8ff; border-color: #d8b4fe; color: #581c87; }}
+
+    .domain-banner {{
+      display: none; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.6rem;
+      background: #e9f4fa; border: 1px solid #b8d8e8; border-radius: 12px;
+      padding: 0.65rem 1rem; margin-bottom: 1rem; font-size: 0.86rem;
+    }}
+    .domain-banner.show {{ display: flex; }}
+
+    /* Form Grid */
+    .form-grid {{ display: grid; grid-template-columns: 1fr 1fr; gap: 1.8rem; }}
+    @media (max-width: 840px) {{ .form-grid {{ grid-template-columns: 1fr; }} }}
+    .col-heading {{ font-size: 1.05rem; font-weight: 800; color: var(--primary-dark); padding-bottom: 0.4rem; border-bottom: 2px solid #edf3f7; margin: 0.8rem 0 0.9rem; }}
+    .symptom-item {{
+      background: #fafcfe; border: 1px solid #e6eef4; border-radius: 13px;
+      padding: 0.78rem 0.95rem; margin-bottom: 0.68rem; transition: all 0.15s;
+    }}
+    .symptom-item.highlighted {{ background: #e8f4fa; border-color: var(--primary); box-shadow: inset 4px 0 0 var(--primary); }}
+    .symptom-item.hidden {{ display: none; }}
+    .sym-top {{ display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; font-size: 0.92rem; font-weight: 700; margin-bottom: 0.18rem; }}
+    .tag {{ font-size: 0.64rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; background: #eaf3f8; color: var(--primary); padding: 0.12rem 0.46rem; border-radius: 999px; }}
+    .sym-q {{ font-size: 0.78rem; color: var(--muted); margin-bottom: 0.52rem; }}
+    .pill-group {{ display: inline-flex; gap: 0.4rem; }}
+    .pill-opt {{
+      display: inline-flex; align-items: center; gap: 0.3rem;
+      padding: 0.32rem 0.88rem; border-radius: 8px; border: 1px solid #cbd5e1;
+      background: #fff; color: #334155; font-size: 0.82rem; font-weight: 700;
+      cursor: pointer; transition: all 0.14s ease;
+    }}
+    .pill-opt input {{ display: none; }}
+    .pill-opt:has(input:checked) {{ background: var(--primary); border-color: var(--primary); color: #fff; }}
+
+    .slider-box {{ background: #fafcfe; border: 1px solid #e6eef4; border-radius: 13px; padding: 0.85rem 1rem; margin-bottom: 0.75rem; }}
+    .slider-box label {{ display: flex; justify-content: space-between; font-size: 0.9rem; font-weight: 700; margin-bottom: 0.45rem; }}
+    .slider-box input[type="range"] {{ width: 100%; accent-color: var(--primary); }}
+
+    /* Results */
+    .fairness-note {{
+      display: none; background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a;
+      border-radius: 12px; padding: 0.8rem 1rem; font-size: 0.84rem; margin-bottom: 0.9rem;
+    }}
+    .fairness-note.show {{ display: block; }}
+    .alert-box {{ border-radius: 18px; padding: 1.5rem 1.7rem; margin-bottom: 1.25rem; display: flex; justify-content: space-between; align-items: center; gap: 1.2rem; flex-wrap: wrap; }}
+    .alert-high {{ background: #fff1f2; border: 2px solid #fecdd3; border-left: 7px solid var(--rose); color: #881337; }}
+    .alert-low {{ background: #f0fdf4; border: 2px solid #bbf7d0; border-left: 7px solid var(--emerald); color: #14532d; }}
+    .score-pill {{ padding: 0.9rem 1.5rem; border-radius: 16px; text-align: center; min-width: 155px; }}
+    .score-pill.high {{ background: rgba(225, 29, 72, 0.1); border: 2px solid #fda4af; color: var(--rose); }}
+    .score-pill.low {{ background: rgba(5, 150, 105, 0.1); border: 2px solid #a7f3d0; color: var(--emerald); }}
+    .score-pill .big {{ font-size: 2.3rem; font-weight: 900; line-height: 1.05; }}
+
+    .viz-grid {{ display: grid; grid-template-columns: 5fr 7fr; gap: 1.5rem; align-items: center; margin-bottom: 1.35rem; }}
+    @media (max-width: 820px) {{ .viz-grid {{ grid-template-columns: 1fr; }} }}
+    .viz-card {{ background: #f8fbfd; border: 1px solid var(--border); border-radius: 16px; padding: 1.15rem 1.25rem; }}
+    .consensus-row {{ display: grid; grid-template-columns: 195px 1fr 56px; align-items: center; gap: 0.7rem; margin: 0.65rem 0; font-size: 0.84rem; }}
+    .bar-track {{ height: 14px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }}
+    .bar-fill {{ height: 100%; border-radius: 999px; transition: width 0.35s ease; }}
+
+    .cards-3 {{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin: 1rem 0 1.2rem; }}
+    .cards-4 {{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-top: 1.2rem; }}
+    @media (max-width: 900px) {{ .cards-4 {{ grid-template-columns: repeat(2, 1fr); }} .cards-3 {{ grid-template-columns: 1fr; }} }}
+    @media (max-width: 540px) {{ .cards-4 {{ grid-template-columns: 1fr; }} }}
+    .info-card {{ background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 1.25rem; box-shadow: 0 6px 16px rgba(15, 38, 52, 0.06); }}
+    .info-card h4 {{ font-size: 0.98rem; font-weight: 800; color: var(--primary); margin-bottom: 0.35rem; }}
+    .info-card p {{ font-size: 0.83rem; color: #4b6172; }}
+
+    /* Services Banner */
+    .services-banner {{
+      background: linear-gradient(135deg, #6096b4 0%, #3d6d89 100%);
+      border-radius: 26px; padding: 2.2rem; color: #fff;
+      box-shadow: 0 14px 30px -10px rgba(39, 90, 117, 0.28); margin-bottom: 1.5rem;
+    }}
+
+    /* Tables & KPI */
+    .kpi-row {{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.9rem; margin: 1rem 0 1.2rem; }}
+    @media (max-width: 720px) {{ .kpi-row {{ grid-template-columns: repeat(2, 1fr); }} }}
+    .kpi-tile {{ background: #f8fbfd; border: 1px solid var(--border); border-radius: 14px; padding: 1rem; text-align: center; }}
+    .kpi-num {{ font-size: 1.75rem; font-weight: 800; color: var(--primary-dark); }}
+    .kpi-lbl {{ font-size: 0.72rem; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin-top: 0.2rem; }}
+
+    .table-wrap {{ overflow-x: auto; border: 1px solid var(--border); border-radius: 14px; }}
+    table {{ width: 100%; border-collapse: collapse; background: #fff; }}
+    th, td {{ padding: 0.74rem 0.95rem; text-align: left; border-bottom: 1px solid #e6eef4; font-size: 0.86rem; }}
+    th {{ background: #f1f6f9; font-weight: 800; color: var(--primary-dark); }}
+    tr:last-child td {{ border-bottom: none; }}
+    tr:hover td {{ background: #f9fcfe; }}
+
+    /* Form Controls on Booking / Batch */
+    .field {{ margin-bottom: 0.9rem; }}
+    .field label {{ display: block; font-size: 0.84rem; font-weight: 700; margin-bottom: 0.28rem; }}
+    .field input, .field select, .field textarea {{
+      width: 100%; padding: 0.62rem 0.85rem; border: 1px solid #cbd5e1; border-radius: 10px;
+      font-family: inherit; font-size: 0.88rem; color: var(--primary-dark); background: #fff;
+    }}
+    .book-grid {{ display: grid; grid-template-columns: 7fr 4.3fr; gap: 1.5rem; align-items: start; }}
+    @media (max-width: 860px) {{ .book-grid {{ grid-template-columns: 1fr; }} }}
+    .two-col {{ display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem; }}
+    @media (max-width: 580px) {{ .two-col {{ grid-template-columns: 1fr; }} }}
+
+    .subtabs {{ display: inline-flex; gap: 0.35rem; background: #f1f6f9; padding: 0.25rem; border-radius: 11px; margin-bottom: 1rem; }}
+    .subtab {{ border: none; background: transparent; padding: 0.42rem 0.95rem; border-radius: 8px; font-family: inherit; font-weight: 700; font-size: 0.82rem; color: #4b6577; cursor: pointer; }}
+    .subtab.active {{ background: #fff; color: var(--primary); box-shadow: 0 2px 6px rgba(0,0,0,0.06); }}
+
+    footer {{ text-align: center; font-size: 0.82rem; color: var(--muted); padding: 1.4rem 0 0.4rem; border-top: 1px solid var(--border); margin-top: 1.8rem; line-height: 1.65; }}
+    .toast {{
+      background: #dcfce7; border: 1px solid #86efac; color: #14532d;
+      padding: 0.85rem 1rem; border-radius: 12px; font-size: 0.88rem; margin-top: 0.9rem; display: none;
+    }}
+    .toast.warn {{ background: #fef3c7; border-color: #fcd34d; color: #78350f; }}
+    .toast.err {{ background: #ffe4e6; border-color: #fda4af; color: #9f1239; }}
+    .toast.show {{ display: block; }}
+  </style>
 </head>
 <body>
-    <div class="container">
-        <!-- Top Hospital Navbar -->
-        <header class="hospital-navbar">
-            <div class="brand-logo">
-                <span style="font-size: 1.6rem;">🏥</span>
-                <span>NeuroDiab</span>
-                <span class="brand-pill">Specialist AI Diagnostics</span>
+  <div class="container">
+    <!-- Top Navbar -->
+    <header class="navbar">
+      <div class="brand">
+        <span style="font-size:1.5rem;">🏥</span>
+        <span>NeuroDiab</span>
+        <span class="brand-pill">AI Diagnostics</span>
+      </div>
+      <nav class="nav-tabs" id="nav-tabs">
+        <button class="nav-tab active" data-tab="home" onclick="switchTab('home')">🏠 Home &amp; Screening</button>
+        <button class="nav-tab" data-tab="models" onclick="switchTab('models')">📊 Model Accuracy</button>
+        <button class="nav-tab" data-tab="batch" onclick="switchTab('batch')">📁 Batch Screening</button>
+        <button class="nav-tab" data-tab="consult" onclick="switchTab('consult')">📅 Book Consultation</button>
+      </nav>
+      <button class="btn btn-primary" onclick="switchTab('consult')">📅 Book Consult</button>
+    </header>
+
+    <!-- PAGE 1: HOME & SCREENING -->
+    <main id="page-home" class="page active">
+      <section class="hero-grid">
+        <div class="hero-card">
+          <div>
+            <div class="eyebrow">● Live 4-Model Client-Side Diabetes Screening</div>
+            <h1 class="hero-title">Advanced AI Diagnostics<br/>for a Healthy Lifestyle</h1>
+            <p class="hero-sub">
+              Check early diabetes warning signs right in your browser using our trained Artificial Neural Network, SVM, Logistic Regression, and Decision Tree models — no server or login required.
+            </p>
+            <div class="hero-actions">
+              <button class="btn btn-primary" onclick="loadPreset('high', true)">▶ Try High-Risk Demo</button>
+              <button class="btn" onclick="switchTab('models')">📊 Compare 6 AI Models</button>
+              <button class="btn" onclick="switchTab('batch')">📁 Batch Check</button>
             </div>
-            <nav class="nav-links">
-                <button class="nav-tab active" onclick="switchTab('home')">🏠 Home & Screening</button>
-                <button class="nav-tab" onclick="switchTab('models')">📊 Model Accuracy</button>
-                <button class="nav-tab" onclick="switchTab('batch')">📁 Batch Screening</button>
-                <button class="nav-tab" onclick="switchTab('consult')">📅 Consultation</button>
-            </nav>
-            <button class="btn-consult" onclick="switchTab('consult')">📅 Book Consultation</button>
-        </header>
-
-        <!-- PAGE 1: HOME & SCREENING -->
-        <div id="tab-home" class="page-workspace active">
-            <!-- Hero Container -->
-            <section class="hero-container">
-                <div class="hero-banner">
-                    <div>
-                        <h1 class="hero-headline">Advanced AI Diagnostics for a Healthy Lifestyle</h1>
-                        <p class="hero-subheadline">
-                            Seamlessly evaluate early diabetes risk using clinical Artificial Neural Networks. Fast, accessible risk stratification designed to empower patients and support healthcare professionals with actionable guidance.
-                        </p>
-                        <div class="hero-actions">
-                            <button class="btn-primary-action" onclick="loadPreset('high')">▶ Start Screening (High Risk Sample)</button>
-                            <button class="btn-secondary-action" onclick="switchTab('models')">🔍 Explore AI Models</button>
-                        </div>
-                    </div>
-                    <div class="metric-ribbon">
-                        <div class="metric-cell">
-                            <div class="metric-big-num">520+</div>
-                            <div class="metric-label-text">Clinical Records</div>
-                        </div>
-                        <div class="metric-cell">
-                            <div class="metric-big-num">95.3%</div>
-                            <div class="metric-label-text">Sensitivity Rate</div>
-                        </div>
-                        <div class="metric-cell">
-                            <div class="metric-big-num">6 Models</div>
-                            <div class="metric-label-text">Compared</div>
-                        </div>
-                        <div class="metric-cell">
-                            <div class="metric-big-num">Instant</div>
-                            <div class="metric-label-text">AI Risk Score</div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="doctor-spotlight">
-                    <div class="doctor-badge-online"><span>●</span> 2,500+ Clinical Verifications</div>
-                    <div class="doctor-avatar-circle">
-                        <img id="doc-img" src="data:image/jpeg;base64,{doctor_b64}" alt="Dr. Anbu Chelvan, MD" />
-                    </div>
-                    <div class="doctor-name">Dr. Anbu Chelvan, MD</div>
-                    <div class="doctor-role">Chief Endocrinologist & Clinical AI Advisor</div>
-                    <div class="doctor-quote">
-                        <i>"Early detection of glycemic symptoms is crucial. When caught in early stages, diabetes risk can often be managed or reversed."</i>
-                    </div>
-                </div>
-            </section>
-
-            <!-- Filter Panel -->
-            <section class="filter-panel">
-                <div class="filter-panel-title">⚡ Quick Diagnostic Configuration & Filter Bar</div>
-                <div class="filter-controls">
-                    <select id="flt-domain">
-                        <option>All Symptom Domains</option>
-                        <option>Osmotic & Urination</option>
-                        <option>Metabolic & Thirst</option>
-                        <option>Neurological & Sensory</option>
-                        <option>Dermatology & Skin</option>
-                    </select>
-                    <select id="flt-model">
-                        <option value="ann">Neural Network (ANN / MLP)</option>
-                        <option value="rf">Random Forest</option>
-                        <option value="svm">Support Vector Machine</option>
-                        <option value="lr">Logistic Regression</option>
-                    </select>
-                    <select id="flt-age" onchange="applyAgeFilter(this.value)">
-                        <option value="42">All Ages (Default: 42)</option>
-                        <option value="26">Young Adult (18–35)</option>
-                        <option value="48">Middle-Aged (36–55)</option>
-                        <option value="68">Senior (56+)</option>
-                    </select>
-                    <select id="flt-gender" onchange="applyGenderFilter(this.value)">
-                        <option value="Male">Male</option>
-                        <option value="Female">Female</option>
-                    </select>
-                    <button type="button" onclick="evaluatePatient()">🔍 Apply</button>
-                </div>
-            </section>
-
-            <!-- Organ Categories -->
-            <section>
-                <div class="category-section-title">
-                    <div class="category-title">Clinical Symptom Domains</div>
-                    <div class="category-subtitle">Browse and evaluate symptom indicators by physiological organ domain</div>
-                </div>
-                <div class="organ-grid">
-                    <div class="organ-card" onclick="highlightDomain('kidneys')">
-                        <div class="organ-icon-circle">💧</div>
-                        <div class="organ-label">Kidneys & Fluid</div>
-                        <div class="organ-subtext">Frequent Urination</div>
-                    </div>
-                    <div class="organ-card" onclick="highlightDomain('metabolic')">
-                        <div class="organ-icon-circle">🫀</div>
-                        <div class="organ-label">Metabolic & Heart</div>
-                        <div class="organ-subtext">Thirst & Weight Loss</div>
-                    </div>
-                    <div class="organ-card" onclick="highlightDomain('energy')">
-                        <div class="organ-icon-circle">🫁</div>
-                        <div class="organ-label">Cellular Energy</div>
-                        <div class="organ-subtext">Fatigue & Hunger</div>
-                    </div>
-                    <div class="organ-card" onclick="highlightDomain('vision')">
-                        <div class="organ-icon-circle">👁️</div>
-                        <div class="organ-label">Vision & Sensory</div>
-                        <div class="organ-subtext">Blurry Vision</div>
-                    </div>
-                    <div class="organ-card" onclick="highlightDomain('nerves')">
-                        <div class="organ-icon-circle">🧠</div>
-                        <div class="organ-label">Nerves & Muscle</div>
-                        <div class="organ-subtext">Tingling & Stiffness</div>
-                    </div>
-                    <div class="organ-card" onclick="highlightDomain('skin')">
-                        <div class="organ-icon-circle">🩹</div>
-                        <div class="organ-label">Skin & Healing</div>
-                        <div class="organ-subtext">Slow Cuts Healing</div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- Symptom Form -->
-            <section class="form-wrapper">
-                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; margin-bottom: 1rem;">
-                    <div>
-                        <h2 style="font-size:1.35rem; font-weight:800; color:#16384c;">🩺 Patient Symptom Screening Assessment</h2>
-                        <p style="font-size:0.86rem; color:#64748b;">Select your symptoms or load a verified patient profile below.</p>
-                    </div>
-                </div>
-
-                <!-- Presets -->
-                <div class="presets-row">
-                    <button class="preset-chip chip-danger" onclick="loadPreset('high')">🔴 High-Risk Patient</button>
-                    <button class="preset-chip chip-success" onclick="loadPreset('healthy')">🟢 Healthy Individual</button>
-                    <button class="preset-chip chip-warning" onclick="loadPreset('female')">🟡 Atypical Female</button>
-                    <button class="preset-chip chip-purple" onclick="loadPreset('senior')">🟣 Senior Neuropathy</button>
-                    <button class="preset-chip" onclick="loadPreset('random')">🎲 Randomize</button>
-                    <button class="preset-chip" onclick="loadPreset('clear')">🔄 Reset All</button>
-                </div>
-
-                <form id="screening-form" onsubmit="event.preventDefault(); evaluatePatient();">
-                    <div class="form-grid">
-                        <!-- Column 1 -->
-                        <div>
-                            <div class="section-header">👤 Demographics & Metabolic Risk</div>
-                            
-                            <div class="slider-wrapper">
-                                <label for="inp-age">
-                                    <span>Patient Age (Years)</span>
-                                    <span id="age-val" style="color:var(--primary-blue); font-weight:800;">42</span>
-                                </label>
-                                <input type="range" id="inp-age" min="15" max="90" value="42" oninput="document.getElementById('age-val').innerText = this.value" />
-                            </div>
-
-                            <div class="symptom-card">
-                                <div class="symptom-name">Biological Sex</div>
-                                <div class="radio-pills">
-                                    <label class="radio-label"><input type="radio" name="Gender" value="Male" checked /> Male</label>
-                                    <label class="radio-label"><input type="radio" name="Gender" value="Female" /> Female</label>
-                                </div>
-                            </div>
-
-                            <div class="symptom-card">
-                                <div class="symptom-name">Significant Overweight / Obesity (BMI ≥ 30)</div>
-                                <div class="symptom-question">Has a physician recorded a BMI of 30 or greater?</div>
-                                <div class="radio-pills">
-                                    <label class="radio-label"><input type="radio" name="Obesity" value="No" checked /> No</label>
-                                    <label class="radio-label"><input type="radio" name="Obesity" value="Yes" /> Yes</label>
-                                </div>
-                            </div>
-
-                            <div class="section-header" style="margin-top:1.5rem;">💧 Osmotic & Fluid Balance (High Weight)</div>
-
-                            <div class="symptom-card">
-                                <div class="symptom-name">Frequent Urination (Polyuria)</div>
-                                <div class="symptom-question">Do you need to urinate unusually often, especially waking repeatedly at night?</div>
-                                <div class="radio-pills">
-                                    <label class="radio-label"><input type="radio" name="Polyuria" value="No" checked /> No</label>
-                                    <label class="radio-label"><input type="radio" name="Polyuria" value="Yes" /> Yes</label>
-                                </div>
-                            </div>
-
-                            <div class="symptom-card">
-                                <div class="symptom-name">Excessive or Unquenchable Thirst (Polydipsia)</div>
-                                <div class="symptom-question">Do you feel intense, persistent thirst that does not go away after drinking water?</div>
-                                <div class="radio-pills">
-                                    <label class="radio-label"><input type="radio" name="Polydipsia" value="No" checked /> No</label>
-                                    <label class="radio-label"><input type="radio" name="Polydipsia" value="Yes" /> Yes</label>
-                                </div>
-                            </div>
-
-                            <div class="symptom-card">
-                                <div class="symptom-name">Sudden Unexplained Weight Loss</div>
-                                <div class="symptom-question">Have you lost noticeable weight rapidly without any diet or workout change?</div>
-                                <div class="radio-pills">
-                                    <label class="radio-label"><input type="radio" name="sudden_weight_loss" value="No" checked /> No</label>
-                                    <label class="radio-label"><input type="radio" name="sudden_weight_loss" value="Yes" /> Yes</label>
-                                </div>
-                            </div>
-
-                            <div class="symptom-card">
-                                <div class="symptom-name">Extreme / Persistent Hunger (Polyphagia)</div>
-                                <div class="symptom-question">Do you experience intense food cravings or hunger shortly after full meals?</div>
-                                <div class="radio-pills">
-                                    <label class="radio-label"><input type="radio" name="Polyphagia" value="No" checked /> No</label>
-                                    <label class="radio-label"><input type="radio" name="Polyphagia" value="Yes" /> Yes</label>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Column 2 -->
-                        <div>
-                            <div class="section-header">⚡ Neuromuscular & Sensory Signs</div>
-
-                            <div class="symptom-card">
-                                <div class="symptom-name">Chronic Fatigue & Weakness</div>
-                                <div class="symptom-question">Do you feel constantly exhausted or physically drained even after resting?</div>
-                                <div class="radio-pills">
-                                    <label class="radio-label"><input type="radio" name="weakness" value="No" checked /> No</label>
-                                    <label class="radio-label"><input type="radio" name="weakness" value="Yes" /> Yes</label>
-                                </div>
-                            </div>
-
-                            <div class="symptom-card">
-                                <div class="symptom-name">Blurry Vision</div>
-                                <div class="symptom-question">Does your eyesight blur or fluctuate in focus during the day?</div>
-                                <div class="radio-pills">
-                                    <label class="radio-label"><input type="radio" name="visual_blurring" value="No" checked /> No</label>
-                                    <label class="radio-label"><input type="radio" name="visual_blurring" value="Yes" /> Yes</label>
-                                </div>
-                            </div>
-
-                            <div class="symptom-card">
-                                <div class="symptom-name">Numbness, Tingling or Weakness (Partial Paresis)</div>
-                                <div class="symptom-question">Do you feel pins-and-needles or localized numbness in your hands or feet?</div>
-                                <div class="radio-pills">
-                                    <label class="radio-label"><input type="radio" name="partial_paresis" value="No" checked /> No</label>
-                                    <label class="radio-label"><input type="radio" name="partial_paresis" value="Yes" /> Yes</label>
-                                </div>
-                            </div>
-
-                            <div class="symptom-card">
-                                <div class="symptom-name">Stiff or Cramping Muscles</div>
-                                <div class="symptom-question">Do your muscles feel tight, rigid, or cramp easily during normal activities?</div>
-                                <div class="radio-pills">
-                                    <label class="radio-label"><input type="radio" name="muscle_stiffness" value="No" checked /> No</label>
-                                    <label class="radio-label"><input type="radio" name="muscle_stiffness" value="Yes" /> Yes</label>
-                                </div>
-                            </div>
-
-                            <div class="symptom-card">
-                                <div class="symptom-name">Unusual Irritability or Mood Changes</div>
-                                <div class="symptom-question">Have you noticed sudden frustration or emotional fluctuations?</div>
-                                <div class="radio-pills">
-                                    <label class="radio-label"><input type="radio" name="Irritability" value="No" checked /> No</label>
-                                    <label class="radio-label"><input type="radio" name="Irritability" value="Yes" /> Yes</label>
-                                </div>
-                            </div>
-
-                            <div class="section-header" style="margin-top:1.5rem;">🩹 Skin, Infections & Tissue Repair</div>
-
-                            <div class="symptom-card">
-                                <div class="symptom-name">Slow-Healing Cuts & Scrapes</div>
-                                <div class="symptom-question">Do small cuts, scratches, or scrapes take weeks to heal completely?</div>
-                                <div class="radio-pills">
-                                    <label class="radio-label"><input type="radio" name="delayed_healing" value="No" checked /> No</label>
-                                    <label class="radio-label"><input type="radio" name="delayed_healing" value="Yes" /> Yes</label>
-                                </div>
-                            </div>
-
-                            <div class="symptom-card">
-                                <div class="symptom-name">Genital Itching or Thrush (Yeast Infections)</div>
-                                <div class="symptom-question">Have you had recurrent yeast infections, soreness, or intense local itching?</div>
-                                <div class="radio-pills">
-                                    <label class="radio-label"><input type="radio" name="Genital_thrush" value="No" checked /> No</label>
-                                    <label class="radio-label"><input type="radio" name="Genital_thrush" value="Yes" /> Yes</label>
-                                </div>
-                            </div>
-
-                            <div class="symptom-card">
-                                <div class="symptom-name">Persistent Skin Itchiness</div>
-                                <div class="symptom-question">Is your skin frequently dry, irritated, or persistently itchy?</div>
-                                <div class="radio-pills">
-                                    <label class="radio-label"><input type="radio" name="Itching" value="No" checked /> No</label>
-                                    <label class="radio-label"><input type="radio" name="Itching" value="Yes" /> Yes</label>
-                                </div>
-                            </div>
-
-                            <div class="symptom-card">
-                                <div class="symptom-name">Hair Thinning or Patchy Loss (Alopecia)</div>
-                                <div class="symptom-question">Have you experienced sudden hair shedding or unusual thinning?</div>
-                                <div class="radio-pills">
-                                    <label class="radio-label"><input type="radio" name="Alopecia" value="No" checked /> No</label>
-                                    <label class="radio-label"><input type="radio" name="Alopecia" value="Yes" /> Yes</label>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div style="margin-top: 1.8rem;">
-                        <button type="submit" class="btn-primary-action" style="width:100%; padding:0.9rem; font-size:1.05rem;">
-                            🚀 Calculate AI Risk Assessment & Recommendations
-                        </button>
-                    </div>
-                </form>
-
-                <!-- Result Box -->
-                <div id="result-area" class="result-box">
-                    <div class="result-layout">
-                        <div>
-                            <div id="res-badge-title" style="font-size:0.85rem; font-weight:800; text-transform:uppercase; letter-spacing:0.05em;"></div>
-                            <div id="res-headline" style="font-size:1.8rem; font-weight:800; margin:0.3rem 0;"></div>
-                            <div id="res-desc" style="font-size:0.92rem; max-width:800px; line-height:1.5;"></div>
-                        </div>
-                        <div id="res-score-card" class="result-score-badge">
-                            <div style="font-size:0.75rem; text-transform:uppercase; font-weight:700;">AI Risk Score</div>
-                            <div id="res-score" class="score-val">--%</div>
-                            <div id="res-score-sub" style="font-size:0.75rem; font-weight:600;">Concordance</div>
-                        </div>
-                    </div>
-
-                    <div style="margin-top: 1.5rem; display: flex; gap: 0.8rem; flex-wrap: wrap;">
-                        <button class="btn-primary-action" onclick="switchTab('consult')">📅 Book Doctor Consultation</button>
-                        <button class="btn-secondary-action" onclick="downloadSummary()">📥 Download Doctor's Discussion Sheet (.txt)</button>
-                    </div>
-                </div>
-            </section>
-
-            <!-- Lower Healthcare Services -->
-            <section class="services-banner">
-                <h2 style="font-size: 1.85rem; font-weight: 800; margin-bottom: 0.4rem;">World-Class Diagnostic Intelligence for You & Your Loved Ones</h2>
-                <p style="font-size: 0.92rem; color: #e2e8f0; max-width: 650px;">
-                    Explore specialized clinical diagnostic modules built to support early identification, laboratory verification, and long-term metabolic health.
-                </p>
-                <div class="service-grid">
-                    <div class="service-card">
-                        <div class="service-card-title"><span>🖥️</span> Neural Risk AI</div>
-                        <div class="service-card-text">Multi-Layer Perceptron (ANN) architecture trained on verified clinical records for high-sensitivity early risk stratification.</div>
-                    </div>
-                    <div class="service-card">
-                        <div class="service-card-title"><span>🧪</span> Laboratory Testing</div>
-                        <div class="service-card-text">Evidence-based testing protocols (Fasting Plasma Glucose, HbA1c, OGTT) for timely medical confirmation and treatment planning.</div>
-                    </div>
-                    <div class="service-card">
-                        <div class="service-card-title"><span>⚠️</span> Urgent Signs Care</div>
-                        <div class="service-card-text">Immediate detection of critical indicators like nocturnal frequent urination, unquenchable thirst, and sudden catabolic weight loss.</div>
-                    </div>
-                    <div class="service-card">
-                        <div class="service-card-title"><span>🥗</span> Metabolic Health</div>
-                        <div class="service-card-text">Tailored preventive guidance covering low-glycemic dietary planning, regular aerobic exercise, and healthy weight management.</div>
-                    </div>
-                </div>
-            </section>
+          </div>
+          <div class="metric-ribbon">
+            <div><div class="metric-num">520</div><div class="metric-lbl">Clinical Records</div></div>
+            <div><div class="metric-num">100%</div><div class="metric-lbl">Top Hold-Out Recall</div></div>
+            <div><div class="metric-num">4 Live</div><div class="metric-lbl">In-Browser Models</div></div>
+            <div><div class="metric-num">Instant</div><div class="metric-lbl">Risk Breakdown</div></div>
+          </div>
         </div>
 
-        <!-- PAGE 2: MODEL ACCURACY & BENCHMARKS -->
-        <div id="tab-models" class="page-workspace">
-            <div class="form-wrapper">
-                <h2 style="font-size: 1.5rem; font-weight: 800; color: #16384c; margin-bottom: 0.4rem;">📊 Research Model Benchmark Leaderboard</h2>
-                <p style="font-size: 0.9rem; color: #64748b; margin-bottom: 1.4rem;">
-                    Rigorous comparative evaluation of 6 classifiers on the 520-patient UCI Early Stage Diabetes dataset with Stratified Grouped 5-Fold Cross-Validation.
-                </p>
+        <aside class="doctor-card">
+          <div class="online-pill">● 2,500+ Clinical Verifications</div>
+          <div class="avatar-circle">
+            <img src="data:image/jpeg;base64,{doctor_b64}" alt="Dr. Anbu Chelvan, MD" />
+          </div>
+          <div class="doc-name">Dr. Anbu Chelvan, MD</div>
+          <div class="doc-role">Chief Endocrinologist &amp; Clinical AI Advisor</div>
+          <div class="doc-quote"><i>"Early detection of glycemic symptoms makes a real difference. When spotted early, diabetes risk can often be managed or turned around."</i></div>
+          <button class="btn" style="width:100%;" onclick="switchTab('consult')">Schedule Review with Dr. Anbu</button>
+        </aside>
+      </section>
 
-                <table class="bench-table">
-                    <thead>
-                        <tr>
-                            <th>Model Architecture</th>
-                            <th>Accuracy</th>
-                            <th>Precision</th>
-                            <th>Sensitivity (Recall)</th>
-                            <th>Specificity</th>
-                            <th>F1-Score</th>
-                            <th>ROC-AUC</th>
-                        </tr>
-                    </thead>
-                    <tbody id="bench-tbody"></tbody>
-                </table>
+      <!-- Filter Bar -->
+      <section class="filter-bar">
+        <div class="filter-title">⚡ Quick Diagnostic Setup &amp; Filter Bar</div>
+        <div class="filter-grid">
+          <div class="filter-field">
+            <label for="flt-domain">Symptom Domain</label>
+            <select id="flt-domain" onchange="setDomain(this.value)">
+              <option>All Symptom Domains</option>
+              <option>Kidneys &amp; Fluid</option>
+              <option>Metabolic &amp; Heart</option>
+              <option>Cellular Energy</option>
+              <option>Vision &amp; Sensory</option>
+              <option>Nerves &amp; Muscle</option>
+              <option>Skin &amp; Healing</option>
+            </select>
+          </div>
+          <div class="filter-field">
+            <label for="flt-model">Primary AI Model</label>
+            <select id="flt-model" onchange="evaluatePatient()">
+              <option value="ann">Neural Network (ANN / MLP)</option>
+              <option value="svm">Support Vector Machine (SVM)</option>
+              <option value="lr">Logistic Regression</option>
+              <option value="dt">Decision Tree Classifier</option>
+            </select>
+          </div>
+          <div class="filter-field">
+            <label for="flt-age">Age Preset</label>
+            <select id="flt-age">
+              <option value="">Keep Current Age</option>
+              <option value="26">Young Adult (26)</option>
+              <option value="45">Middle-Aged (45)</option>
+              <option value="66">Senior (66)</option>
+            </select>
+          </div>
+          <div class="filter-field">
+            <label for="flt-gender">Sex Preset</label>
+            <select id="flt-gender">
+              <option value="">Keep Current Sex</option>
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+            </select>
+          </div>
+          <button class="btn" style="height:40px;" onclick="applyFilters()">🔍 Apply Filters</button>
+        </div>
+      </section>
 
-                <div style="margin-top: 1.5rem; padding: 1.2rem; background: #f8fafc; border-radius: 12px; border: 1px solid #e2e8f0;">
-                    <h4 style="font-size: 0.95rem; font-weight: 700; color: #16384c; margin-bottom: 0.3rem;">💡 Clinical Sensitivity Takeaway</h4>
-                    <p style="font-size: 0.85rem; color: #475569;">
-                        In medical screening, <b>Sensitivity (Recall)</b> is the paramount metric to avoid dangerous false negatives. Both <b>SVM (100% recall)</b> and <b>ANN (91.7% held-out / 90.6% CV recall)</b> strongly flag symptomatic patients early.
-                    </p>
-                </div>
-                
-                <div style="margin-top: 1.5rem;">
-                    <button class="btn-primary-action" onclick="switchTab('home')">⬅️ Return to Patient Screening</button>
-                </div>
-            </div>
+      <!-- Organ Category Circles -->
+      <section>
+        <div class="section-head">
+          <h2>Clinical Symptom Domains</h2>
+          <p>Click any organ category to highlight or focus its warning signs below</p>
+        </div>
+        <div class="organ-grid" id="organ-grid"></div>
+      </section>
+
+      <!-- Symptom Questionnaire -->
+      <section class="panel" id="questionnaire-panel">
+        <div class="panel-header">
+          <div>
+            <h2 style="font-size:1.38rem; font-weight:800;">🩺 Patient Symptom Screening Assessment</h2>
+            <p style="font-size:0.87rem; color:var(--muted);">Answer in plain yes/no terms or tap a quick example profile. Risk updates live as you pick.</p>
+          </div>
+          <div class="count-badge">
+            <div class="lbl">Symptoms Marked Yes</div>
+            <div class="val" id="yes-count">0 of 14</div>
+          </div>
         </div>
 
-        <!-- PAGE 3: BATCH TESTING -->
-        <div id="tab-batch" class="page-workspace">
-            <div class="form-wrapper">
-                <h2 style="font-size: 1.5rem; font-weight: 800; color: #16384c; margin-bottom: 0.4rem;">📁 Batch Patient Screening & Registry Evaluation</h2>
-                <p style="font-size: 0.9rem; color: #64748b; margin-bottom: 1.4rem;">
-                    Upload a CSV patient file or test a sample cohort to screen multiple patients instantly using the Artificial Neural Network.
-                </p>
-
-                <div style="display:flex; gap:1rem; flex-wrap:wrap; margin-bottom:1.5rem;">
-                    <button class="btn-primary-action" onclick="loadSampleCohort()">🧪 Load 10 Sample Patients</button>
-                </div>
-
-                <div id="batch-results-area" style="display:none;">
-                    <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:1rem; margin-bottom:1.2rem;">
-                        <div style="background:#f8fafc; padding:1.2rem; border-radius:12px; border:1px solid #e2e8f0; text-align:center;">
-                            <div id="batch-tot" style="font-size:2rem; font-weight:800; color:#16384c;">0</div>
-                            <div style="font-size:0.75rem; color:#64748b; text-transform:uppercase;">Total Screened</div>
-                        </div>
-                        <div style="background:#fff1f2; padding:1.2rem; border-radius:12px; border:1px solid #fecdd3; text-align:center;">
-                            <div id="batch-pos" style="font-size:2rem; font-weight:800; color:#e11d48;">0</div>
-                            <div style="font-size:0.75rem; color:#9f1239; text-transform:uppercase;">Elevated Risk</div>
-                        </div>
-                        <div style="background:#f0fdf4; padding:1.2rem; border-radius:12px; border:1px solid #bbf7d0; text-align:center;">
-                            <div id="batch-neg" style="font-size:2rem; font-weight:800; color:#059669;">0</div>
-                            <div style="font-size:0.75rem; color:#14532d; text-transform:uppercase;">Normal Risk</div>
-                        </div>
-                    </div>
-
-                    <table class="bench-table">
-                        <thead>
-                            <tr>
-                                <th>#</th>
-                                <th>Age</th>
-                                <th>Sex</th>
-                                <th>Urination</th>
-                                <th>Thirst</th>
-                                <th>Weight Loss</th>
-                                <th>Risk Probability</th>
-                                <th>Result</th>
-                            </tr>
-                        </thead>
-                        <tbody id="batch-tbody"></tbody>
-                    </table>
-                </div>
-            </div>
+        <div style="font-size:0.84rem; font-weight:800; margin-bottom:0.45rem;">⚡ Quick Example Profiles</div>
+        <div class="preset-row">
+          <button class="chip chip-red" onclick="loadPreset('high')">🔴 High-Risk</button>
+          <button class="chip chip-green" onclick="loadPreset('healthy')">🟢 Healthy</button>
+          <button class="chip chip-amber" onclick="loadPreset('female')">🟡 Atypical Female</button>
+          <button class="chip chip-purple" onclick="loadPreset('senior')">🟣 Senior Nerve Signs</button>
+          <button class="chip" onclick="loadPreset('random')">🎲 Randomize</button>
+          <button class="chip" onclick="loadPreset('reset')">🔄 Reset</button>
         </div>
 
-        <!-- PAGE 4: BOOK DOCTOR CONSULTATION -->
-        <div id="tab-consult" class="page-workspace">
-            <div class="form-wrapper">
-                <div style="display:grid; grid-template-columns: 2fr 1fr; gap:2rem;">
-                    <div>
-                        <h2 style="font-size: 1.4rem; font-weight: 800; color: #16384c; margin-bottom: 0.4rem;">📅 Schedule a Consultation with a Diabetes Specialist</h2>
-                        <p style="font-size: 0.88rem; color: #64748b; margin-bottom: 1.5rem;">
-                            Connect directly with a verified endocrinologist or diabetologist to review your screening assessment, discuss symptoms, and schedule confirmatory lab tests.
-                        </p>
-
-                        <div style="margin-bottom:1rem;">
-                            <label style="display:block; font-size:0.85rem; font-weight:700; margin-bottom:0.3rem;">Patient Full Name</label>
-                            <input type="text" id="app-name" value="Alex Morgan" style="width:100%; padding:0.65rem 0.9rem; border:1px solid #cbd5e1; border-radius:8px;" />
-                        </div>
-
-                        <div style="margin-bottom:1rem;">
-                            <label style="display:block; font-size:0.85rem; font-weight:700; margin-bottom:0.3rem;">Phone Number or Email</label>
-                            <input type="text" id="app-contact" value="+1 (555) 382-9104" style="width:100%; padding:0.65rem 0.9rem; border:1px solid #cbd5e1; border-radius:8px;" />
-                        </div>
-
-                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-bottom:1rem;">
-                            <div>
-                                <label style="display:block; font-size:0.85rem; font-weight:700; margin-bottom:0.3rem;">Select Specialist</label>
-                                <select id="app-doc" style="width:100%; padding:0.65rem; border:1px solid #cbd5e1; border-radius:8px;">
-                                    <option>Dr. Anbu Chelvan, MD (Chief Endocrinologist)</option>
-                                    <option>Dr. Marcus Wright, MD (Preventive Diabetology)</option>
-                                    <option>Dr. Elena Rostova, MD (Metabolic Health & Nutrition)</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label style="display:block; font-size:0.85rem; font-weight:700; margin-bottom:0.3rem;">Consultation Mode</label>
-                                <select style="width:100%; padding:0.65rem; border:1px solid #cbd5e1; border-radius:8px;">
-                                    <option>In-Clinic Hospital Visit</option>
-                                    <option>Virtual Telehealth Video Consultation</option>
-                                </select>
-                            </div>
-                        </div>
-
-                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-bottom:1.5rem;">
-                            <div>
-                                <label style="display:block; font-size:0.85rem; font-weight:700; margin-bottom:0.3rem;">Preferred Date</label>
-                                <input type="date" id="app-date" style="width:100%; padding:0.65rem; border:1px solid #cbd5e1; border-radius:8px;" />
-                            </div>
-                            <div>
-                                <label style="display:block; font-size:0.85rem; font-weight:700; margin-bottom:0.3rem;">Preferred Time Slot</label>
-                                <select style="width:100%; padding:0.65rem; border:1px solid #cbd5e1; border-radius:8px;">
-                                    <option>09:00 AM – 10:00 AM</option>
-                                    <option>11:30 AM – 12:30 PM</option>
-                                    <option>02:00 PM – 03:00 PM</option>
-                                    <option>04:30 PM – 05:30 PM</option>
-                                </select>
-                            </div>
-                        </div>
-
-                        <button class="btn-primary-action" onclick="confirmAppointment()" style="width:100%;">Confirm Consultation Request</button>
-                        <div id="app-confirm-msg" style="display:none; margin-top:1rem; padding:1rem; background:#dcfce7; border:1px solid #86efac; border-radius:10px; color:#14532d; font-size:0.9rem;"></div>
-                    </div>
-
-                    <div>
-                        <div class="doctor-spotlight">
-                            <div class="doctor-badge-online"><span>●</span> Specialist On-Call</div>
-                            <div class="doctor-avatar-circle">
-                                <img src="data:image/jpeg;base64,{doctor_b64}" alt="Dr. Anbu Chelvan, MD" />
-                            </div>
-                            <div class="doctor-name">Dr. Anbu Chelvan, MD</div>
-                            <div class="doctor-role">Chief Endocrinologist & Clinical AI Advisor</div>
-                            <div style="font-size:0.8rem; color:#475569; line-height:1.5; text-align:left; background:#f8fafc; padding:0.8rem; border-radius:10px; border:1px solid #e2e8f0; margin-top:0.8rem;">
-                                <b>Specialties:</b><br />
-                                • Early Glycemic Pattern Assessment<br />
-                                • Pre-diabetes Reversal Programs<br />
-                                • Fasting Plasma Glucose & HbA1c<br />
-                                • Patient-Centered Nutrition Planning
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+        <div class="domain-banner" id="domain-banner">
+          <span>🔎 Highlighting domain: <b id="domain-banner-name"></b></span>
+          <div style="display:flex; align-items:center; gap:0.8rem; flex-wrap:wrap;">
+            <label style="display:inline-flex; align-items:center; gap:0.35rem; font-weight:600; cursor:pointer;">
+              <input type="checkbox" id="only-domain-chk" onchange="renderDomainFilter()" /> Show only this domain
+            </label>
+            <button class="btn" style="padding:0.34rem 0.75rem; font-size:0.78rem;" onclick="setDomain('All Symptom Domains')">Clear Filter</button>
+          </div>
         </div>
 
-        <!-- Clean Footer -->
-        <footer style="font-size:0.82rem; color:#64748b; text-align:center; padding:1.4rem 0; border-top:1px solid #e2e8f0; margin-top:2rem;">
-            <b>NeuroDiab Specialist Hospital & AI Diagnostics</b> • Early Diabetes Risk Prediction System<br />
-            <i>Preliminary screening tool only • Always consult a certified healthcare professional for laboratory diagnostic confirmation.</i>
-        </footer>
-    </div>
+        <div class="form-grid" id="form-grid">
+          <div id="col-left">
+            <div class="col-heading">👤 Demographics &amp; Key Vitals</div>
+            <div class="slider-box">
+              <label for="inp-age"><span>Patient Age (Years)</span><span id="age-display" style="color:var(--primary); font-weight:800;">42</span></label>
+              <input type="range" id="inp-age" min="15" max="90" value="42" oninput="document.getElementById('age-display').innerText=this.value; evaluatePatient();" />
+            </div>
+            <div class="symptom-item">
+              <div class="sym-top">Biological Sex</div>
+              <div class="pill-group">
+                <label class="pill-opt"><input type="radio" name="Gender" value="Male" checked onchange="evaluatePatient()" /> Male</label>
+                <label class="pill-opt"><input type="radio" name="Gender" value="Female" onchange="evaluatePatient()" /> Female</label>
+              </div>
+            </div>
+            <div id="left-obesity"></div>
+            <div class="col-heading">💧 Fluid, Thirst &amp; Energy Signs</div>
+            <div id="left-symptoms"></div>
+          </div>
 
-    <!-- Embedded Client-Side ANN Inference & Interactivity Script -->
-    <script>
-        const SITE_DATA = {bundle_json};
+          <div id="col-right">
+            <div class="col-heading">⚡ Vision, Mood &amp; Nerve Signs</div>
+            <div id="right-nerves"></div>
+            <div class="col-heading">🩹 Skin, Healing &amp; Hair Signs</div>
+            <div id="right-skin"></div>
+          </div>
+        </div>
 
-        // Set default appointment date to tomorrow
-        const tomorrow = new Date();
-        tomorrow.setDate(tomorrow.getDate() + 1);
-        document.getElementById('app-date').value = tomorrow.toISOString().split('T')[0];
+        <div style="margin-top:1rem;">
+          <button class="btn btn-primary" style="width:100%; padding:0.85rem; font-size:1rem;" onclick="evaluatePatient(true)">
+            🚀 Calculate AI Risk Assessment &amp; Recommendations
+          </button>
+        </div>
+      </section>
 
-        // Populate Benchmarks Table
-        const benchTbody = document.getElementById('bench-tbody');
-        SITE_DATA.metrics.forEach(m => {{
-            const tr = document.createElement('tr');
-            tr.innerHTML = `
-                <td style="font-weight:700;">${{m.model}}</td>
-                <td>${{(m.accuracy * 100).toFixed(2)}}%</td>
-                <td>${{(m.precision * 100).toFixed(2)}}%</td>
-                <td style="color:#e11d48; font-weight:700;">${{(m.recall_sensitivity * 100).toFixed(2)}}%</td>
-                <td>${{(m.specificity * 100).toFixed(2)}}%</td>
-                <td>${{(m.f1_score * 100).toFixed(2)}}%</td>
-                <td>${{m.roc_auc.toFixed(4)}}</td>
-            `;
-            benchTbody.appendChild(tr);
-        }});
+      <!-- Results Panel -->
+      <section class="panel" id="results-panel">
+        <h3 style="font-size:1.3rem; font-weight:800; margin-bottom:0.8rem;">📋 AI Risk Stratification &amp; Multi-Model Consensus</h3>
+        <div class="fairness-note" id="fairness-note">
+          <b>ℹ️ Dataset fairness note:</b> In the public UCI training dataset, most female records were labeled positive. Because of that skew, some models assign higher baseline risk to female profiles even with zero symptoms. Always confirm with a Fasting Plasma Glucose or HbA1c blood test.
+        </div>
 
-        // Tab Switching
-        function switchTab(tabId) {{
-            document.querySelectorAll('.page-workspace').forEach(el => el.classList.remove('active'));
-            document.querySelectorAll('.nav-tab').forEach(el => el.classList.remove('active'));
+        <div class="alert-box alert-low" id="alert-box">
+          <div style="flex:1; min-width:250px;">
+            <div id="res-kicker" style="font-size:0.8rem; font-weight:800; text-transform:uppercase; letter-spacing:0.05em;"></div>
+            <div id="res-title" style="font-size:1.6rem; font-weight:800; margin:0.2rem 0;"></div>
+            <div id="res-body" style="font-size:0.92rem; line-height:1.55;"></div>
+          </div>
+          <div class="score-pill low" id="score-pill">
+            <div id="score-pill-top" style="font-size:0.7rem; font-weight:800; text-transform:uppercase;"></div>
+            <div class="big" id="score-pill-val">--%</div>
+            <div id="score-pill-sub" style="font-size:0.72rem; font-weight:700;"></div>
+          </div>
+        </div>
 
-            const target = document.getElementById('tab-' + tabId);
-            if (target) target.classList.add('active');
+        <div class="viz-grid">
+          <div class="viz-card" style="text-align:center;">
+            <div style="font-weight:800; font-size:0.96rem; margin-bottom:0.4rem;">🎯 Risk Probability Dial</div>
+            <div id="gauge-model-lbl" style="font-size:0.78rem; color:var(--muted); margin-bottom:0.35rem;"></div>
+            <svg viewBox="0 0 260 155" width="100%" style="max-width:300px;">
+              <path d="M 30 130 A 100 100 0 0 1 230 130" fill="none" stroke="#e2e8f0" stroke-width="22" stroke-linecap="round" />
+              <path d="M 30 130 A 100 100 0 0 1 78 44" fill="none" stroke="rgba(5,150,105,0.28)" stroke-width="22" />
+              <path d="M 78 44 A 100 100 0 0 1 182 44" fill="none" stroke="rgba(217,119,6,0.28)" stroke-width="22" />
+              <path d="M 182 44 A 100 100 0 0 1 230 130" fill="none" stroke="rgba(225,29,72,0.28)" stroke-width="22" />
+              <path id="gauge-arc" d="M 30 130 A 100 100 0 0 1 30 130" fill="none" stroke="#059669" stroke-width="22" stroke-linecap="round" />
+              <text id="gauge-text" x="130" y="122" text-anchor="middle" font-size="34" font-weight="800" fill="#16384c">0.0%</text>
+              <text x="130" y="143" text-anchor="middle" font-size="11" font-weight="600" fill="#64748b">Estimated Positive Probability</text>
+            </svg>
+          </div>
+          <div class="viz-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.5rem;">
+              <div style="font-weight:800; font-size:0.96rem;">⚖️ Live 4-Model Consensus</div>
+              <span id="consensus-badge" style="font-size:0.78rem; font-weight:800; padding:0.2rem 0.65rem; border-radius:999px; background:#eaf3f8; color:var(--primary);"></span>
+            </div>
+            <div id="consensus-bars"></div>
+          </div>
+        </div>
 
-            const tabMap = {{ 'home': 0, 'models': 1, 'batch': 2, 'consult': 3 }};
-            const tabs = document.querySelectorAll('.nav-tab');
-            if (tabs[tabMap[tabId]]) tabs[tabMap[tabId]].classList.add('active');
+        <h4 style="font-size:1rem; font-weight:800; margin-bottom:0.4rem;">🩺 Recommended Next Steps</h4>
+        <div class="cards-3">
+          <div class="info-card"><h4>🩸 1. Lab Confirmation</h4><p>Ask a doctor for a <b>Fasting Plasma Glucose (FPG)</b> or <b>HbA1c</b> test. Normal HbA1c is below 5.7%; 5.7%–6.4% flags prediabetes.</p></div>
+          <div class="info-card"><h4>📝 2. 3-Day Symptom Log</h4><p>Note thirst spikes, nighttime urination, and energy dips over 3 days to give your physician clear real-life context.</p></div>
+          <div class="info-card"><h4>🥗 3. Everyday Habits</h4><p>Swap sugary drinks for water, favor fiber-rich meals, and take a relaxed 15-minute walk after meals to steady blood sugar.</p></div>
+        </div>
 
-            window.scrollTo({{ top: 0, behavior: 'smooth' }});
+        <div style="display:flex; flex-wrap:wrap; gap:0.7rem; align-items:center;">
+          <button class="btn" onclick="downloadSummary()">📥 Download Doctor Summary (.txt)</button>
+          <button class="btn btn-primary" onclick="switchTab('consult')">📅 Book Doctor Review</button>
+          <span style="font-size:0.8rem; color:var(--muted);">Bring this summary sheet to discuss your symptoms with a physician.</span>
+        </div>
+      </section>
+
+      <!-- Services Banner -->
+      <section class="services-banner">
+        <h2 style="font-size:1.85rem; font-weight:800; margin-bottom:0.35rem;">World-Class Diagnostic Intelligence for You &amp; Your Loved Ones</h2>
+        <p style="font-size:0.94rem; color:#e6f0f5; max-width:720px;">Transparent model benchmarks, plain-language symptom guidance, and instant offline/online access in one portal.</p>
+        <div class="cards-4">
+          <div class="info-card"><h4>🖥️ Neural Risk AI</h4><p>Multi-Layer Perceptron (ANN) paired with SVM, Logistic Regression, and Decision Tree running live in your browser.</p></div>
+          <div class="info-card"><h4>🧪 Laboratory Guidance</h4><p>Clear references for Fasting Plasma Glucose, HbA1c, and OGTT confirmation tests with your doctor.</p></div>
+          <div class="info-card"><h4>⚠️ Early Warning Focus</h4><p>Highlights key signs like frequent urination, constant thirst, and unexplained weight loss.</p></div>
+          <div class="info-card"><h4>🥗 Metabolic Care</h4><p>Practical everyday suggestions covering hydration, balanced meals, movement, and follow-up timing.</p></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- PAGE 2: MODEL ACCURACY -->
+    <main id="page-models" class="page">
+      <section class="panel">
+        <h2 style="font-size:1.5rem; font-weight:800; margin-bottom:0.35rem;">📊 Model Accuracy &amp; Comparative Benchmarks</h2>
+        <p style="font-size:0.9rem; color:var(--muted); margin-bottom:1rem;">Evaluated across 520 UCI Early Stage Diabetes records using a grouped hold-out split (N=114) and Stratified Grouped 5-Fold Cross-Validation.</p>
+
+        <div class="kpi-row">
+          <div class="kpi-tile"><div class="kpi-num">520</div><div class="kpi-lbl">Total Records (251 Unique)</div></div>
+          <div class="kpi-tile"><div class="kpi-num" id="kpi-best-acc">95.6%</div><div class="kpi-lbl">Top Hold-Out Accuracy</div></div>
+          <div class="kpi-tile"><div class="kpi-num" id="kpi-best-rec">100.0%</div><div class="kpi-lbl">Top Sensitivity (Recall)</div></div>
+          <div class="kpi-tile"><div class="kpi-num" id="kpi-best-auc">0.9940</div><div class="kpi-lbl">Top ROC-AUC (SVM)</div></div>
+        </div>
+
+        <div class="subtabs">
+          <button class="subtab active" id="st-holdout" onclick="switchBenchTab('holdout')">Held-Out Test Split (N=114)</button>
+          <button class="subtab" id="st-cv" onclick="switchBenchTab('cv')">Grouped 5-Fold CV</button>
+        </div>
+
+        <div id="bench-holdout">
+          <div class="table-wrap"><table><thead><tr><th>Model</th><th>Accuracy</th><th>Precision</th><th>Sensitivity (Recall)</th><th>Specificity</th><th>F1-Score</th><th>ROC-AUC</th></tr></thead><tbody id="bench-tbody"></tbody></table></div>
+          <div style="margin-top:1.1rem; display:flex; align-items:center; gap:0.7rem; flex-wrap:wrap;">
+            <label for="bench-metric-sel" style="font-size:0.86rem; font-weight:700;">Visualize Metric:</label>
+            <select id="bench-metric-sel" onchange="renderBenchChart()" style="padding:0.45rem 0.7rem; border-radius:9px; border:1px solid #cbd5e1; font-family:inherit; font-weight:600;">
+              <option value="accuracy">Accuracy</option>
+              <option value="recall_sensitivity">Sensitivity (Recall)</option>
+              <option value="precision">Precision</option>
+              <option value="specificity">Specificity</option>
+              <option value="f1_score">F1-Score</option>
+              <option value="roc_auc">ROC-AUC</option>
+            </select>
+          </div>
+          <div class="viz-card" style="margin-top:0.8rem;" id="bench-bars"></div>
+        </div>
+
+        <div id="bench-cv" style="display:none;">
+          <div class="table-wrap"><table><thead><tr><th>Model</th><th>Accuracy (Mean ± SD)</th><th>Precision</th><th>Recall</th><th>F1-Score</th><th>ROC-AUC</th></tr></thead><tbody id="cv-tbody"></tbody></table></div>
+        </div>
+
+        <div style="margin-top:1.4rem;">
+          <button class="btn btn-primary" onclick="switchTab('home')">⬅️ Back to Home &amp; Screening</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- PAGE 3: BATCH SCREENING -->
+    <main id="page-batch" class="page">
+      <section class="panel">
+        <h2 style="font-size:1.5rem; font-weight:800; margin-bottom:0.35rem;">📁 Batch Patient Screening</h2>
+        <p style="font-size:0.9rem; color:var(--muted); margin-bottom:1.1rem;">Upload a CSV file containing patient records or run a 10-patient demo cohort using any of the 4 live in-browser models.</p>
+
+        <div style="display:flex; flex-wrap:wrap; gap:0.75rem; align-items:end; margin-bottom:1rem;">
+          <div class="field" style="margin:0; min-width:220px;">
+            <label for="batch-model-sel">Classifier</label>
+            <select id="batch-model-sel">
+              <option value="ann">Neural Network (ANN / MLP)</option>
+              <option value="svm">Support Vector Machine (SVM)</option>
+              <option value="lr">Logistic Regression</option>
+              <option value="dt">Decision Tree Classifier</option>
+            </select>
+          </div>
+          <div class="field" style="margin:0; min-width:230px;">
+            <label for="csv-upload">Upload Patient CSV</label>
+            <input type="file" id="csv-upload" accept=".csv" onchange="handleCsvUpload(event)" />
+          </div>
+          <button class="btn btn-primary" onclick="loadSampleCohort()">🧪 Run 10-Patient Demo</button>
+          <button class="btn" onclick="downloadTemplateCsv()">📄 CSV Template</button>
+          <button class="btn" id="btn-dl-scored" style="display:none;" onclick="downloadScoredCsv()">📥 Download Scored CSV</button>
+        </div>
+
+        <div class="toast" id="batch-msg"></div>
+
+        <div id="batch-results" style="display:none;">
+          <div class="kpi-row">
+            <div class="kpi-tile"><div class="kpi-num" id="b-tot">0</div><div class="kpi-lbl">Total Screened</div></div>
+            <div class="kpi-tile"><div class="kpi-num" id="b-pos" style="color:var(--rose);">0</div><div class="kpi-lbl">Elevated Risk</div></div>
+            <div class="kpi-tile"><div class="kpi-num" id="b-neg" style="color:var(--emerald);">0</div><div class="kpi-lbl">Low / Normal</div></div>
+            <div class="kpi-tile"><div class="kpi-num" id="b-rate" style="color:var(--primary);">0%</div><div class="kpi-lbl">Positive Share</div></div>
+          </div>
+          <div class="table-wrap"><table><thead><tr><th>#</th><th>Age</th><th>Sex</th><th>Frequent Urination</th><th>Excessive Thirst</th><th>Weight Loss</th><th>Risk %</th><th>Result</th></tr></thead><tbody id="batch-tbody"></tbody></table></div>
+        </div>
+
+        <div style="margin-top:1.4rem;">
+          <button class="btn btn-primary" onclick="switchTab('home')">⬅️ Back to Home &amp; Screening</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- PAGE 4: BOOK CONSULTATION -->
+    <main id="page-consult" class="page">
+      <div style="margin-bottom:0.85rem;">
+        <h2 style="font-size:1.55rem; font-weight:800;">📅 Schedule a Specialist Consultation</h2>
+        <p style="color:var(--muted); font-size:0.92rem;">Book an in-clinic or virtual follow-up to review your screening summary and plan confirmatory blood tests.</p>
+      </div>
+      <div class="book-grid">
+        <section class="panel">
+          <h3 style="font-size:1.15rem; font-weight:800; margin-bottom:1rem;">Patient &amp; Appointment Details</h3>
+          <div class="field"><label for="app-name">Patient Full Name</label><input id="app-name" type="text" placeholder="e.g. Priya Sharma" /></div>
+          <div class="field"><label for="app-contact">Phone Number or Email</label><input id="app-contact" type="text" placeholder="e.g. +91 98765 43210 or name@example.com" /></div>
+          <div class="two-col">
+            <div class="field">
+              <label for="app-spec">Select Specialist</label>
+              <select id="app-spec" onchange="renderSpecialistCard()">
+                <option value="anbu">Dr. Anbu Chelvan, MD (Chief Endocrinologist)</option>
+                <option value="marcus">Dr. Marcus Wright, MD (Preventive Diabetology)</option>
+                <option value="elena">Dr. Elena Rostova, MD (Metabolic Health &amp; Nutrition)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="app-mode">Consultation Mode</label>
+              <select id="app-mode">
+                <option>In-Clinic Visit</option>
+                <option>Video Telehealth Consultation</option>
+              </select>
+            </div>
+          </div>
+          <div class="two-col">
+            <div class="field"><label for="app-date">Preferred Date</label><input id="app-date" type="date" /></div>
+            <div class="field">
+              <label for="app-time">Preferred Time Slot</label>
+              <select id="app-time">
+                <option>09:00 AM – 10:00 AM</option>
+                <option>11:30 AM – 12:30 PM</option>
+                <option>02:00 PM – 03:00 PM</option>
+                <option>04:30 PM – 05:30 PM</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label style="display:inline-flex; align-items:center; gap:0.45rem; font-weight:600; cursor:pointer;">
+              <input type="checkbox" id="app-attach" checked style="width:auto;" /> Attach my latest NeuroDiab symptom screening summary
+            </label>
+          </div>
+          <div class="field"><label for="app-notes">Additional Notes (Optional)</label><textarea id="app-notes" rows="2" placeholder="Recent HbA1c/FPG readings, family history, etc."></textarea></div>
+          <button class="btn btn-primary" style="width:100%; padding:0.8rem;" onclick="confirmBooking()">✅ Confirm Consultation Request</button>
+          <div class="toast" id="book-toast"></div>
+          <button class="btn" id="btn-book-dl" style="margin-top:0.7rem; display:none;" onclick="downloadSummary()">📥 Download Attached Screening Summary (.txt)</button>
+        </section>
+
+        <aside class="doctor-card" id="consult-doc-card"></aside>
+      </div>
+      <div style="margin-top:1rem;">
+        <button class="btn btn-primary" onclick="switchTab('home')">⬅️ Back to Home &amp; Screening</button>
+      </div>
+    </main>
+
+    <footer>
+      <b>NeuroDiab Specialist AI Diagnostics</b> • Early Diabetes Risk Prediction System<br />
+      <i>Preliminary screening prototype only — always confirm with a qualified doctor and laboratory blood tests (FPG / HbA1c).</i>
+    </footer>
+  </div>
+
+  <script>
+    const SITE_DATA = {bundle_json};
+
+    const SYMPTOMS = [
+      {{ key: 'Obesity', group: 'left-obesity', name: 'Significant Overweight (BMI ≥ 30)', domain: 'Metabolic & Heart', q: 'Has a doctor noted a BMI of 30 or above, or significant weight gain around the waist?' }},
+      {{ key: 'Polyuria', group: 'left-symptoms', name: 'Frequent Urination', domain: 'Kidneys & Fluid', q: 'Do you need to pee much more often than usual, especially waking up at night?' }},
+      {{ key: 'Polydipsia', group: 'left-symptoms', name: 'Excessive or Constant Thirst', domain: 'Metabolic & Heart', q: 'Do you feel thirsty even right after drinking water?' }},
+      {{ key: 'sudden weight loss', group: 'left-symptoms', name: 'Sudden Unexplained Weight Loss', domain: 'Metabolic & Heart', q: 'Have you lost weight noticeably without changing your diet or exercise?' }},
+      {{ key: 'Polyphagia', group: 'left-symptoms', name: 'Persistent Hunger', domain: 'Cellular Energy', q: 'Do you still feel very hungry shortly after eating a full meal?' }},
+      {{ key: 'weakness', group: 'left-symptoms', name: 'Constant Fatigue & Weakness', domain: 'Cellular Energy', q: 'Do you feel drained or unusually tired even after resting well?' }},
+      {{ key: 'visual blurring', group: 'right-nerves', name: 'Blurry Vision', domain: 'Vision & Sensory', q: 'Does your eyesight blur or shift in focus at times during the day?' }},
+      {{ key: 'partial paresis', group: 'right-nerves', name: 'Numbness, Tingling or Weakness', domain: 'Nerves & Muscle', q: 'Do you notice pins-and-needles, numbness, or weak spots in your limbs?' }},
+      {{ key: 'muscle stiffness', group: 'right-nerves', name: 'Stiff or Cramping Muscles', domain: 'Nerves & Muscle', q: 'Do your muscles feel tight, stiff, or prone to cramping during daily tasks?' }},
+      {{ key: 'Irritability', group: 'right-nerves', name: 'Unusual Irritability or Mood Swings', domain: 'Vision & Sensory', q: 'Have you noticed quicker frustration or sudden shifts in mood?' }},
+      {{ key: 'delayed healing', group: 'right-skin', name: 'Slow-Healing Cuts & Scratches', domain: 'Skin & Healing', q: 'Do small cuts or scrapes take much longer than usual to close up?' }},
+      {{ key: 'Genital thrush', group: 'right-skin', name: 'Recurring Yeast / Thrush Infections', domain: 'Skin & Healing', q: 'Have you had recurring itching, soreness, or yeast infections?' }},
+      {{ key: 'Itching', group: 'right-skin', name: 'Persistent Skin Itchiness', domain: 'Skin & Healing', q: 'Does your skin often feel dry, irritated, or persistently itchy?' }},
+      {{ key: 'Alopecia', group: 'right-skin', name: 'Hair Thinning or Patchy Loss', domain: 'Skin & Healing', q: 'Have you noticed unusual hair shedding or thinning patches?' }},
+    ];
+
+    const FEATURE_ORDER = [
+      'Polyuria', 'Polydipsia', 'sudden weight loss', 'weakness', 'Polyphagia',
+      'Genital thrush', 'visual blurring', 'Itching', 'Irritability', 'delayed healing',
+      'partial paresis', 'muscle stiffness', 'Alopecia', 'Obesity'
+    ];
+
+    const ORGANS = [
+      ['Kidneys & Fluid', '💧', 'Frequent urination & fluid balance'],
+      ['Metabolic & Heart', '🫀', 'Thirst, weight loss & BMI'],
+      ['Cellular Energy', '🫁', 'Fatigue, weakness & hunger'],
+      ['Vision & Sensory', '👁️', 'Blurry vision & mood shifts'],
+      ['Nerves & Muscle', '🧠', 'Tingling, numbness & stiffness'],
+      ['Skin & Healing', '🩹', 'Slow healing, itching & thrush'],
+    ];
+
+    const SPECIALISTS = {{
+      anbu: {{
+        name: 'Dr. Anbu Chelvan, MD',
+        role: 'Chief Endocrinologist & Clinical AI Advisor',
+        badge: 'Available Today',
+        usePhoto: true,
+        items: ['Early Glycemic Risk Assessment', 'Prediabetes Reversal & Prevention', 'Fasting Glucose & HbA1c Review', 'AI-Assisted Symptom Triage']
+      }},
+      marcus: {{
+        name: 'Dr. Marcus Wright, MD',
+        role: 'Senior Diabetologist & Clinical Lead',
+        badge: 'Specialist On-Call',
+        emoji: '👨‍⚕️',
+        items: ['Metabolic Syndrome Management', 'Neuropathy & Early Nerve Screening', 'Long-Term Glucose Monitoring', 'Preventive Cardiac-Metabolic Care']
+      }},
+      elena: {{
+        name: 'Dr. Elena Rostova, MD',
+        role: 'Metabolic Health & Lifestyle Specialist',
+        badge: 'Accepting Consults',
+        emoji: '👩‍⚕️',
+        items: ['Low-Glycemic Nutrition Planning', 'Insulin Sensitivity Coaching', 'Sustainable Weight Management', 'Post-Meal Exercise Protocols']
+      }}
+    }};
+
+    let activeDomain = 'All Symptom Domains';
+    let lastBatchRows = [];
+
+    // Build Organ Cards
+    const organGrid = document.getElementById('organ-grid');
+    ORGANS.forEach(([name, icon, desc]) => {{
+      const el = document.createElement('div');
+      el.className = 'organ-card';
+      el.dataset.domain = name;
+      el.onclick = () => {{ setDomain(name); document.getElementById('questionnaire-panel').scrollIntoView({{ behavior: 'smooth' }}); }};
+      el.innerHTML = `<div class="organ-icon">${{icon}}</div><div class="organ-name">${{name}}</div><div class="organ-desc">${{desc}}</div><button class="btn" style="width:100%; padding:0.35rem 0.6rem; font-size:0.78rem;">Explore</button>`;
+      organGrid.appendChild(el);
+    }});
+
+    // Build Symptom Inputs
+    SYMPTOMS.forEach(s => {{
+      const wrap = document.createElement('div');
+      wrap.className = 'symptom-item';
+      wrap.dataset.domain = s.domain;
+      wrap.innerHTML = `
+        <div class="sym-top"><span>${{s.name}}</span><span class="tag">${{s.domain}}</span></div>
+        <div class="sym-q">${{s.q}}</div>
+        <div class="pill-group">
+          <label class="pill-opt"><input type="radio" name="${{s.key}}" value="No" checked onchange="evaluatePatient()" /> No</label>
+          <label class="pill-opt"><input type="radio" name="${{s.key}}" value="Yes" onchange="evaluatePatient()" /> Yes</label>
+        </div>`;
+      document.getElementById(s.group).appendChild(wrap);
+    }});
+
+    // Tab Navigation
+    function switchTab(id) {{
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === id));
+      document.getElementById('page-' + id).classList.add('active');
+      window.scrollTo({{ top: 0, behavior: 'smooth' }});
+    }}
+
+    function setDomain(domain) {{
+      activeDomain = domain;
+      document.getElementById('flt-domain').value = domain;
+      document.querySelectorAll('.organ-card').forEach(c => {{
+        const on = c.dataset.domain === domain;
+        c.classList.toggle('active', on);
+        c.querySelector('button').innerText = on ? 'Active ✓' : 'Explore';
+        c.querySelector('button').className = on ? 'btn btn-primary' : 'btn';
+      }});
+      const banner = document.getElementById('domain-banner');
+      if (domain === 'All Symptom Domains') {{
+        banner.classList.remove('show');
+        document.getElementById('only-domain-chk').checked = false;
+      }} else {{
+        banner.classList.add('show');
+        document.getElementById('domain-banner-name').innerText = domain;
+      }}
+      renderDomainFilter();
+    }}
+
+    function renderDomainFilter() {{
+      const only = document.getElementById('only-domain-chk').checked && activeDomain !== 'All Symptom Domains';
+      document.querySelectorAll('.symptom-item[data-domain]').forEach(el => {{
+        const match = el.dataset.domain === activeDomain;
+        el.classList.toggle('highlighted', activeDomain !== 'All Symptom Domains' && match);
+        el.classList.toggle('hidden', only && !match);
+      }});
+    }}
+
+    function applyFilters() {{
+      const age = document.getElementById('flt-age').value;
+      const gender = document.getElementById('flt-gender').value;
+      if (age) {{
+        document.getElementById('inp-age').value = age;
+        document.getElementById('age-display').innerText = age;
+      }}
+      if (gender) {{
+        const r = document.querySelector(`input[name="Gender"][value="${{gender}}"]`);
+        if (r) r.checked = true;
+      }}
+      evaluatePatient(true);
+    }}
+
+    // Feature Encoding (exact sklearn ColumnTransformer order)
+    function encodePatient(p) {{
+      const normAge = (Number(p.Age) - SITE_DATA.scaler.mean) / SITE_DATA.scaler.scale;
+      const x = [normAge];
+      const g = String(p.Gender || 'Male').trim().toLowerCase();
+      x.push(g === 'female' ? 1 : 0, g === 'female' ? 0 : 1);
+      FEATURE_ORDER.forEach(k => {{
+        const raw = String(p[k] ?? 'No').trim().toLowerCase();
+        const isYes = ['yes', '1', 'true', 'y', 'positive'].includes(raw);
+        x.push(isYes ? 0 : 1, isYes ? 1 : 0);
+      }});
+      return x;
+    }}
+
+    function sigmoid(z) {{
+      return 1 / (1 + Math.exp(-Math.max(-500, Math.min(500, z))));
+    }}
+
+    function predictModel(modelKey, x) {{
+      if (modelKey === 'ann') {{
+        let h = x;
+        const layers = SITE_DATA.models.ann.layers;
+        for (let l = 0; l < layers.length; l++) {{
+          const {{ w, b }} = layers[l];
+          const next = new Array(b.length);
+          for (let j = 0; j < b.length; j++) {{
+            let sum = b[j];
+            for (let i = 0; i < h.length; i++) sum += h[i] * w[i][j];
+            next[j] = l < layers.length - 1 ? Math.max(0, sum) : sigmoid(sum);
+          }}
+          h = next;
         }}
-
-        // Highlight domain in questionnaire
-        function highlightDomain(dom) {{
-            const form = document.getElementById('screening-form');
-            form.scrollIntoView({{ behavior: 'smooth' }});
+        return h[0];
+      }}
+      if (modelKey === 'lr') {{
+        const m = SITE_DATA.models.lr;
+        let z = m.intercept;
+        for (let i = 0; i < x.length; i++) z += x[i] * m.coef[i];
+        return sigmoid(z);
+      }}
+      if (modelKey === 'dt') {{
+        const nodes = SITE_DATA.models.dt.nodes;
+        let cur = 0;
+        while (nodes[cur].l !== -1) {{
+          cur = x[nodes[cur].f] <= nodes[cur].t ? nodes[cur].l : nodes[cur].r;
         }}
-
-        function applyAgeFilter(val) {{
-            document.getElementById('inp-age').value = val;
-            document.getElementById('age-val').innerText = val;
+        return nodes[cur].p;
+      }}
+      if (modelKey === 'svm') {{
+        const m = SITE_DATA.models.svm;
+        let dec = m.intercept;
+        for (let s = 0; s < m.sv.length; s++) {{
+          let sq = 0;
+          const sv = m.sv[s];
+          for (let i = 0; i < x.length; i++) {{
+            const d = sv[i] - x[i];
+            sq += d * d;
+          }}
+          dec += m.dual_coef[s] * Math.exp(-m.gamma * sq);
         }}
+        return sigmoid(-(m.probA * dec + m.probB));
+      }}
+      return 0.5;
+    }}
 
-        function applyGenderFilter(val) {{
-            const rads = document.querySelectorAll('input[name="Gender"]');
-            rads.forEach(r => {{ if (r.value === val) r.checked = true; }});
+    function getCurrentPatient() {{
+      const p = {{ Age: Number(document.getElementById('inp-age').value) }};
+      const g = document.querySelector('input[name="Gender"]:checked');
+      p.Gender = g ? g.value : 'Male';
+      FEATURE_ORDER.forEach(k => {{
+        const el = document.querySelector(`input[name="${{k}}"]:checked`);
+        p[k] = el ? el.value : 'No';
+      }});
+      return p;
+    }}
+
+    function setGauge(pct) {{
+      const angle = Math.PI * (1 - Math.max(0, Math.min(100, pct)) / 100);
+      const r = 100, cx = 130, cy = 130;
+      const ex = cx + r * Math.cos(angle);
+      const ey = cy - r * Math.sin(angle);
+      const arc = document.getElementById('gauge-arc');
+      const color = pct >= 65 ? '#e11d48' : pct >= 35 ? '#d97706' : '#059669';
+      arc.setAttribute('d', `M 30 130 A 100 100 0 0 1 ${{ex.toFixed(1)}} ${{ey.toFixed(1)}}`);
+      arc.setAttribute('stroke', color);
+      const txt = document.getElementById('gauge-text');
+      txt.textContent = pct.toFixed(1) + '%';
+      txt.setAttribute('fill', color);
+    }}
+
+    let latestState = null;
+
+    function evaluatePatient(shouldScroll = false) {{
+      const p = getCurrentPatient();
+      const yesCount = FEATURE_ORDER.filter(k => p[k] === 'Yes').length;
+      document.getElementById('yes-count').innerText = `${{yesCount}} of ${{FEATURE_ORDER.length}}`;
+
+      const x = encodePatient(p);
+      const activeKey = document.getElementById('flt-model').value;
+      const modelName = SITE_DATA.models[activeKey].name;
+      const prob = predictModel(activeKey, x);
+      const pct = prob * 100;
+      const isPos = prob >= 0.5;
+      latestState = {{ p, modelName, prob, pct, isPos, time: new Date().toLocaleString() }};
+
+      document.getElementById('fairness-note').classList.toggle('show', p.Gender === 'Female' && yesCount === 0);
+
+      const box = document.getElementById('alert-box');
+      const pill = document.getElementById('score-pill');
+      box.className = 'alert-box ' + (isPos ? 'alert-high' : 'alert-low');
+      pill.className = 'score-pill ' + (isPos ? 'high' : 'low');
+
+      if (isPos) {{
+        document.getElementById('res-kicker').innerText = '⚠️ Elevated Risk Flagged';
+        document.getElementById('res-title').innerText = 'Positive Screening — Follow-Up Recommended';
+        document.getElementById('res-body').innerHTML = `<b>${{modelName}}</b> detected a symptom pattern linked with early-stage diabetes. This is a screening estimate — not a diagnosis. A quick fasting blood sugar or HbA1c test with a doctor can confirm your actual status.`;
+        document.getElementById('score-pill-top').innerText = 'Risk Probability';
+        document.getElementById('score-pill-val').innerText = pct.toFixed(1) + '%';
+        document.getElementById('score-pill-sub').innerText = 'Positive Likelihood';
+      }} else {{
+        document.getElementById('res-kicker').innerText = '✅ Low / Normal Risk Profile';
+        document.getElementById('res-title').innerText = 'Negative Screening — Few Warning Signs';
+        document.getElementById('res-body').innerHTML = `Your answers show low overlap with classic early diabetes patterns according to <b>${{modelName}}</b>. Keep up balanced nutrition, daily movement, and routine annual checkups.`;
+        document.getElementById('score-pill-top').innerText = 'Low-Risk Score';
+        document.getElementById('score-pill-val').innerText = (100 - pct).toFixed(1) + '%';
+        document.getElementById('score-pill-sub').innerText = `(${{pct.toFixed(1)}}% risk)`;
+      }}
+
+      document.getElementById('gauge-model-lbl').innerText = modelName;
+      setGauge(pct);
+
+      // 4-Model Consensus Bars
+      const keys = ['ann', 'svm', 'lr', 'dt'];
+      let posVotes = 0;
+      const barsEl = document.getElementById('consensus-bars');
+      barsEl.innerHTML = '';
+      keys.forEach(k => {{
+        const mp = predictModel(k, x);
+        const mpos = mp >= 0.5;
+        if (mpos) posVotes++;
+        const col = mpos ? '#e11d48' : '#059669';
+        const row = document.createElement('div');
+        row.className = 'consensus-row';
+        row.innerHTML = `
+          <span style="font-weight:700;">${{SITE_DATA.models[k].name.replace(' Classifier', '')}}</span>
+          <div class="bar-track"><div class="bar-fill" style="width:${{(mp*100).toFixed(1)}}%; background:${{col}};"></div></div>
+          <span style="font-weight:800; color:${{col}}; text-align:right;">${{(mp*100).toFixed(0)}}%</span>`;
+        barsEl.appendChild(row);
+      }});
+      const majPos = posVotes >= 2;
+      const badge = document.getElementById('consensus-badge');
+      badge.innerText = `${{majPos ? posVotes : 4 - posVotes}} of 4 agree: ${{majPos ? 'Elevated Risk' : 'Normal'}}`;
+      badge.style.background = majPos ? '#ffe4e6' : '#dcfce7';
+      badge.style.color = majPos ? '#9f1239' : '#14532d';
+
+      if (shouldScroll) document.getElementById('results-panel').scrollIntoView({{ behavior: 'smooth' }});
+    }}
+
+    function setFormValues(vals) {{
+      document.getElementById('inp-age').value = vals.Age;
+      document.getElementById('age-display').innerText = vals.Age;
+      const g = document.querySelector(`input[name="Gender"][value="${{vals.Gender}}"]`);
+      if (g) g.checked = true;
+      FEATURE_ORDER.forEach(k => {{
+        const v = vals[k] || 'No';
+        const r = document.querySelector(`input[name="${{k}}"][value="${{v}}"]`);
+        if (r) r.checked = true;
+      }});
+    }}
+
+    function loadPreset(type, scrollToResults = false) {{
+      if (type === 'high') {{
+        setFormValues({{ Age: 52, Gender: 'Male', Polyuria: 'Yes', Polydipsia: 'Yes', 'sudden weight loss': 'Yes', weakness: 'Yes', Polyphagia: 'Yes', 'visual blurring': 'Yes', Irritability: 'Yes', 'delayed healing': 'Yes', 'partial paresis': 'Yes', Obesity: 'Yes' }});
+      }} else if (type === 'healthy') {{
+        setFormValues({{ Age: 32, Gender: 'Male' }});
+      }} else if (type === 'female') {{
+        setFormValues({{ Age: 44, Gender: 'Female', Polyuria: 'Yes', Polydipsia: 'Yes', weakness: 'Yes', 'Genital thrush': 'Yes', 'visual blurring': 'Yes', Itching: 'Yes', 'delayed healing': 'Yes', 'muscle stiffness': 'Yes', Alopecia: 'Yes' }});
+      }} else if (type === 'senior') {{
+        setFormValues({{ Age: 68, Gender: 'Male', Polyuria: 'Yes', 'sudden weight loss': 'Yes', weakness: 'Yes', 'visual blurring': 'Yes', Itching: 'Yes', 'delayed healing': 'Yes', 'partial paresis': 'Yes', 'muscle stiffness': 'Yes' }});
+      }} else if (type === 'random') {{
+        const vals = {{ Age: Math.floor(20 + Math.random() * 58), Gender: Math.random() > 0.5 ? 'Male' : 'Female' }};
+        FEATURE_ORDER.forEach(k => vals[k] = Math.random() > 0.6 ? 'Yes' : 'No');
+        setFormValues(vals);
+      }} else {{
+        setDomain('All Symptom Domains');
+        setFormValues({{ Age: 35, Gender: 'Male' }});
+      }}
+      evaluatePatient(scrollToResults);
+    }}
+
+    function downloadSummary() {{
+      if (!latestState) evaluatePatient();
+      const s = latestState;
+      const lines = FEATURE_ORDER.map(k => `- ${{k}}: ${{s.p[k]}}`).join('\\n');
+      const txt = `NEURODIAB PATIENT SCREENING SUMMARY\\nDate: ${{s.time}}\\nReviewing Specialist: Dr. Anbu Chelvan, MD\\n\\nPATIENT PROFILE:\\n- Age: ${{s.p.Age}}\\n- Biological Sex: ${{s.p.Gender}}\\n\\nREPORTED SYMPTOMS:\\n${{lines}}\\n\\nAI ASSESSMENT RESULT:\\n- Model Used: ${{s.modelName}}\\n- Result: ${{s.isPos ? 'Elevated Diabetes Risk (Positive)' : 'Low / Normal Risk (Negative)'}}\\n- Estimated Risk Probability: ${{s.pct.toFixed(1)}}%\\n\\nQUESTIONS FOR YOUR DOCTOR:\\n1. Could these symptoms suggest prediabetes or early-stage diabetes?\\n2. Would you recommend a Fasting Plasma Glucose (FPG) or HbA1c test?\\n3. What diet, hydration, or activity changes make the most sense right now?\\n\\nDISCLAIMER: Preliminary screening tool only. Not a medical diagnosis.\\n`;
+      triggerDownload(txt, `neurodiab_summary_${{Date.now()}}.txt`, 'text/plain');
+    }}
+
+    function triggerDownload(content, filename, mime) {{
+      const blob = new Blob([content], {{ type: mime }});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename; a.click();
+      URL.revokeObjectURL(url);
+    }}
+
+    // Benchmarks
+    const benchBody = document.getElementById('bench-tbody');
+    SITE_DATA.metrics.forEach(m => {{
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td style="font-weight:800;">${{m.model}}</td><td>${{(m.accuracy*100).toFixed(2)}}%</td><td>${{(m.precision*100).toFixed(2)}}%</td><td style="color:#e11d48; font-weight:800;">${{(m.recall_sensitivity*100).toFixed(2)}}%</td><td>${{(m.specificity*100).toFixed(2)}}%</td><td>${{(m.f1_score*100).toFixed(2)}}%</td><td>${{m.roc_auc.toFixed(4)}}</td>`;
+      benchBody.appendChild(tr);
+    }});
+
+    const cvBody = document.getElementById('cv-tbody');
+    SITE_DATA.cv_metrics.forEach(m => {{
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td style="font-weight:800;">${{m.model}}</td><td>${{(m.accuracy_mean*100).toFixed(2)}}% ± ${{(m.accuracy_std*100).toFixed(1)}}%</td><td>${{(m.precision_mean*100).toFixed(2)}}%</td><td>${{(m.recall_mean*100).toFixed(2)}}%</td><td>${{(m.f1_mean*100).toFixed(2)}}%</td><td>${{m.roc_auc_mean.toFixed(4)}} ± ${{m.roc_auc_std.toFixed(4)}}</td>`;
+      cvBody.appendChild(tr);
+    }});
+
+    function switchBenchTab(tab) {{
+      document.getElementById('st-holdout').classList.toggle('active', tab === 'holdout');
+      document.getElementById('st-cv').classList.toggle('active', tab === 'cv');
+      document.getElementById('bench-holdout').style.display = tab === 'holdout' ? 'block' : 'none';
+      document.getElementById('bench-cv').style.display = tab === 'cv' ? 'block' : 'none';
+    }}
+
+    function renderBenchChart() {{
+      const metric = document.getElementById('bench-metric-sel').value;
+      const sorted = [...SITE_DATA.metrics].sort((a, b) => b[metric] - a[metric]);
+      const colors = ['#275a75', '#487996', '#6096b4', '#059669', '#d97706', '#e11d48'];
+      const host = document.getElementById('bench-bars');
+      host.innerHTML = '';
+      sorted.forEach((m, i) => {{
+        const val = m[metric];
+        const label = metric === 'roc_auc' ? val.toFixed(4) : (val * 100).toFixed(1) + '%';
+        const row = document.createElement('div');
+        row.className = 'consensus-row';
+        row.innerHTML = `<span style="font-weight:700;">${{m.model}}</span><div class="bar-track"><div class="bar-fill" style="width:${{(val*100).toFixed(1)}}%; background:${{colors[i % colors.length]}};"></div></div><span style="font-weight:800; text-align:right;">${{label}}</span>`;
+        host.appendChild(row);
+      }});
+    }}
+
+    // Batch Screening (real CSV upload + demo cohort)
+    function parseCsv(text) {{
+      const lines = text.trim().split(/\\r?\\n/).filter(l => l.trim());
+      if (lines.length < 2) return [];
+      const headers = lines[0].split(',').map(h => h.trim().replace(/^"|"$/g, ''));
+      return lines.slice(1).map(line => {{
+        const cols = line.split(',').map(v => v.trim().replace(/^"|"$/g, ''));
+        const obj = {{}};
+        headers.forEach((h, i) => obj[h] = cols[i] ?? '');
+        return obj;
+      }});
+    }}
+
+    function showBatchToast(msg, cls = '') {{
+      const el = document.getElementById('batch-msg');
+      el.className = 'toast show ' + cls;
+      el.innerText = msg;
+    }}
+
+    function runBatch(rows, label) {{
+      if (!rows.length) {{ showBatchToast('No valid rows found in CSV.', 'err'); return; }}
+      const modelKey = document.getElementById('batch-model-sel').value;
+      const lowerMap = {{}};
+      Object.keys(rows[0]).forEach(k => lowerMap[k.trim().toLowerCase()] = k);
+      const required = ['Age', 'Gender', ...FEATURE_ORDER];
+      const missing = required.filter(c => !(c.toLowerCase() in lowerMap));
+      if (missing.length) {{
+        showBatchToast(`Missing required columns: ${{missing.join(', ')}}. Download the CSV Template to check column names.`, 'err');
+        return;
+      }}
+
+      const tbody = document.getElementById('batch-tbody');
+      tbody.innerHTML = '';
+      let pos = 0;
+      lastBatchRows = rows.map((r, idx) => {{
+        const norm = {{ Age: Number(r[lowerMap['age']]) || 45, Gender: r[lowerMap['gender']] || 'Male' }};
+        FEATURE_ORDER.forEach(k => norm[k] = r[lowerMap[k.toLowerCase()]] || 'No');
+        const prob = predictModel(modelKey, encodePatient(norm));
+        const isPos = prob >= 0.5;
+        if (isPos) pos++;
+        if (idx < 100) {{
+          const tr = document.createElement('tr');
+          tr.innerHTML = `<td>${{idx+1}}</td><td>${{norm.Age}}</td><td>${{norm.Gender}}</td><td>${{norm.Polyuria}}</td><td>${{norm.Polydipsia}}</td><td>${{norm['sudden weight loss']}}</td><td>${{(prob*100).toFixed(1)}}%</td><td style="font-weight:800; color:${{isPos?'#e11d48':'#059669'}}">${{isPos?'Elevated Risk':'Normal'}}</td>`;
+          tbody.appendChild(tr);
         }}
+        return {{ ...r, AI_Risk_Class: isPos ? 'Positive (Elevated Risk)' : 'Negative (Normal)', AI_Risk_Probability_Pct: (prob * 100).toFixed(1) }};
+      }});
 
-        // ANN Client-Side Forward Pass
-        function relu(x) {{ return Math.max(0, x); }}
-        function sigmoid(x) {{ return 1 / (1 + Math.exp(-Math.max(-500, Math.min(500, x)))); }}
+      document.getElementById('b-tot').innerText = rows.length;
+      document.getElementById('b-pos').innerText = pos;
+      document.getElementById('b-neg').innerText = rows.length - pos;
+      document.getElementById('b-rate').innerText = ((pos / rows.length) * 100).toFixed(1) + '%';
+      document.getElementById('batch-results').style.display = 'block';
+      document.getElementById('btn-dl-scored').style.display = 'inline-flex';
+      showBatchToast(`Scored ${{rows.length}} records using ${{SITE_DATA.models[modelKey].name}} (${{label}}).`);
+    }}
 
-        function getFormData() {{
-            const age = parseFloat(document.getElementById('inp-age').value);
-            const getVal = (name) => {{
-                const el = document.querySelector(`input[name="${{name}}"]:checked`);
-                return el ? el.value : 'No';
-            }};
+    function handleCsvUpload(e) {{
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => runBatch(parseCsv(ev.target.result), file.name);
+      reader.readAsText(file);
+    }}
 
-            return {{
-                Age: age,
-                Gender: getVal('Gender'),
-                Polyuria: getVal('Polyuria'),
-                Polydipsia: getVal('Polydipsia'),
-                sudden_weight_loss: getVal('sudden_weight_loss'),
-                weakness: getVal('weakness'),
-                Polyphagia: getVal('Polyphagia'),
-                Genital_thrush: getVal('Genital_thrush'),
-                visual_blurring: getVal('visual_blurring'),
-                Itching: getVal('Itching'),
-                Irritability: getVal('Irritability'),
-                delayed_healing: getVal('delayed_healing'),
-                partial_paresis: getVal('partial_paresis'),
-                muscle_stiffness: getVal('muscle_stiffness'),
-                Alopecia: getVal('Alopecia'),
-                Obesity: getVal('Obesity')
-            }};
-        }}
+    function loadSampleCohort() {{
+      const sample = [
+        {{ Age: 52, Gender: 'Male', Polyuria: 'Yes', Polydipsia: 'Yes', 'sudden weight loss': 'Yes', weakness: 'Yes', Polyphagia: 'Yes', 'Genital thrush': 'No', 'visual blurring': 'Yes', Itching: 'No', Irritability: 'Yes', 'delayed healing': 'Yes', 'partial paresis': 'Yes', 'muscle stiffness': 'No', Alopecia: 'No', Obesity: 'Yes' }},
+        {{ Age: 32, Gender: 'Male', Polyuria: 'No', Polydipsia: 'No', 'sudden weight loss': 'No', weakness: 'No', Polyphagia: 'No', 'Genital thrush': 'No', 'visual blurring': 'No', Itching: 'No', Irritability: 'No', 'delayed healing': 'No', 'partial paresis': 'No', 'muscle stiffness': 'No', Alopecia: 'No', Obesity: 'No' }},
+        {{ Age: 60, Gender: 'Male', Polyuria: 'Yes', Polydipsia: 'Yes', 'sudden weight loss': 'No', weakness: 'Yes', Polyphagia: 'Yes', 'Genital thrush': 'No', 'visual blurring': 'Yes', Itching: 'No', Irritability: 'No', 'delayed healing': 'Yes', 'partial paresis': 'Yes', 'muscle stiffness': 'Yes', Alopecia: 'No', Obesity: 'No' }},
+        {{ Age: 34, Gender: 'Male', Polyuria: 'No', Polydipsia: 'No', 'sudden weight loss': 'No', weakness: 'No', Polyphagia: 'No', 'Genital thrush': 'No', 'visual blurring': 'No', Itching: 'No', Irritability: 'No', 'delayed healing': 'No', 'partial paresis': 'No', 'muscle stiffness': 'No', Alopecia: 'No', Obesity: 'No' }},
+        {{ Age: 44, Gender: 'Female', Polyuria: 'Yes', Polydipsia: 'Yes', 'sudden weight loss': 'No', weakness: 'Yes', Polyphagia: 'No', 'Genital thrush': 'Yes', 'visual blurring': 'Yes', Itching: 'Yes', Irritability: 'No', 'delayed healing': 'Yes', 'partial paresis': 'No', 'muscle stiffness': 'Yes', Alopecia: 'Yes', Obesity: 'No' }},
+        {{ Age: 58, Gender: 'Female', Polyuria: 'Yes', Polydipsia: 'Yes', 'sudden weight loss': 'Yes', weakness: 'Yes', Polyphagia: 'Yes', 'Genital thrush': 'No', 'visual blurring': 'Yes', Itching: 'Yes', Irritability: 'Yes', 'delayed healing': 'Yes', 'partial paresis': 'Yes', 'muscle stiffness': 'Yes', Alopecia: 'No', Obesity: 'Yes' }},
+        {{ Age: 29, Gender: 'Male', Polyuria: 'No', Polydipsia: 'No', 'sudden weight loss': 'No', weakness: 'No', Polyphagia: 'No', 'Genital thrush': 'No', 'visual blurring': 'No', Itching: 'Yes', Irritability: 'No', 'delayed healing': 'No', 'partial paresis': 'No', 'muscle stiffness': 'No', Alopecia: 'No', Obesity: 'No' }},
+        {{ Age: 68, Gender: 'Male', Polyuria: 'Yes', Polydipsia: 'No', 'sudden weight loss': 'Yes', weakness: 'Yes', Polyphagia: 'No', 'Genital thrush': 'No', 'visual blurring': 'Yes', Itching: 'Yes', Irritability: 'No', 'delayed healing': 'Yes', 'partial paresis': 'Yes', 'muscle stiffness': 'Yes', Alopecia: 'No', Obesity: 'No' }},
+        {{ Age: 24, Gender: 'Male', Polyuria: 'No', Polydipsia: 'No', 'sudden weight loss': 'No', weakness: 'No', Polyphagia: 'No', 'Genital thrush': 'No', 'visual blurring': 'No', Itching: 'No', Irritability: 'No', 'delayed healing': 'No', 'partial paresis': 'No', 'muscle stiffness': 'No', Alopecia: 'No', Obesity: 'No' }},
+        {{ Age: 49, Gender: 'Male', Polyuria: 'Yes', Polydipsia: 'No', 'sudden weight loss': 'Yes', weakness: 'Yes', Polyphagia: 'No', 'Genital thrush': 'No', 'visual blurring': 'No', Itching: 'No', Irritability: 'No', 'delayed healing': 'No', 'partial paresis': 'No', 'muscle stiffness': 'No', Alopecia: 'No', Obesity: 'No' }},
+      ];
+      runBatch(sample, 'Demo Cohort');
+    }}
 
-        function runAnnInference(data) {{
-            const scaler = SITE_DATA.model.scaler;
-            const normAge = (data.Age - scaler.mean) / scaler.scale;
+    function downloadTemplateCsv() {{
+      const cols = ['Age', 'Gender', ...FEATURE_ORDER];
+      const r1 = [52, 'Male', 'Yes', 'Yes', 'Yes', 'Yes', 'Yes', 'No', 'Yes', 'No', 'Yes', 'Yes', 'Yes', 'No', 'No', 'Yes'];
+      const r2 = [32, 'Male', ...FEATURE_ORDER.map(() => 'No')];
+      triggerDownload([cols.join(','), r1.join(','), r2.join(',')].join('\\n'), 'neurodiab_batch_template.csv', 'text/csv');
+    }}
 
-            const binaryFeature = (val) => val === 'Yes' ? [0, 1] : [1, 0];
-            const genderFeature = (val) => val === 'Female' ? [1, 0] : [0, 1];
+    function downloadScoredCsv() {{
+      if (!lastBatchRows.length) return;
+      const cols = Object.keys(lastBatchRows[0]);
+      const csv = [cols.join(','), ...lastBatchRows.map(r => cols.map(c => `"${{String(r[c] ?? '').replace(/"/g, '""')}}"`).join(','))].join('\\n');
+      triggerDownload(csv, `neurodiab_batch_scored_${{Date.now()}}.csv`, 'text/csv');
+    }}
 
-            const X = [
-                normAge,
-                ...genderFeature(data.Gender),
-                ...binaryFeature(data.Polyuria),
-                ...binaryFeature(data.Polydipsia),
-                ...binaryFeature(data.sudden_weight_loss),
-                ...binaryFeature(data.weakness),
-                ...binaryFeature(data.Polyphagia),
-                ...binaryFeature(data.Genital_thrush),
-                ...binaryFeature(data.visual_blurring),
-                ...binaryFeature(data.Itching),
-                ...binaryFeature(data.Irritability),
-                ...binaryFeature(data.delayed_healing),
-                ...binaryFeature(data.partial_paresis),
-                ...binaryFeature(data.muscle_stiffness),
-                ...binaryFeature(data.Alopecia),
-                ...binaryFeature(data.Obesity)
-            ];
+    // Consultation Page
+    function renderSpecialistCard() {{
+      const key = document.getElementById('app-spec').value;
+      const sp = SPECIALISTS[key];
+      const avatar = sp.usePhoto
+        ? `<img src="data:image/jpeg;base64,{doctor_b64}" alt="${{sp.name}}" />`
+        : sp.emoji;
+      const items = sp.items.map(i => `• ${{i}}`).join('<br/>');
+      document.getElementById('consult-doc-card').innerHTML = `
+        <div class="online-pill">● ${{sp.badge}}</div>
+        <div class="avatar-circle">${{avatar}}</div>
+        <div class="doc-name">${{sp.name}}</div>
+        <div class="doc-role">${{sp.role}}</div>
+        <div class="doc-quote" style="text-align:left; margin-bottom:0;"><b>Focus Areas</b><br/>${{items}}</div>`;
+    }}
 
-            const layers = SITE_DATA.model.layers;
+    function confirmBooking() {{
+      const name = document.getElementById('app-name').value.trim();
+      const contact = document.getElementById('app-contact').value.trim();
+      const toast = document.getElementById('book-toast');
+      if (!name || !contact) {{
+        toast.className = 'toast show warn';
+        toast.innerText = 'Please enter both your name and a phone number or email before submitting.';
+        return;
+      }}
+      const spec = SPECIALISTS[document.getElementById('app-spec').value].name;
+      const mode = document.getElementById('app-mode').value;
+      const date = document.getElementById('app-date').value;
+      const time = document.getElementById('app-time').value;
+      toast.className = 'toast show';
+      toast.innerText = `✅ Consultation request saved (demo mode) for ${{name}} with ${{spec}} on ${{date}} (${{time}}, ${{mode}}).`;
+      document.getElementById('btn-book-dl').style.display = document.getElementById('app-attach').checked ? 'inline-flex' : 'none';
+    }}
 
-            // Layer 0: 31 -> 32 (ReLU)
-            let h0 = [];
-            for (let j = 0; j < layers[0].bias.length; j++) {{
-                let sum = layers[0].bias[j];
-                for (let i = 0; i < X.length; i++) {{
-                    sum += X[i] * layers[0].weights[i][j];
-                }}
-                h0.push(relu(sum));
-            }}
-
-            // Layer 1: 32 -> 16 (ReLU)
-            let h1 = [];
-            for (let j = 0; j < layers[1].bias.length; j++) {{
-                let sum = layers[1].bias[j];
-                for (let i = 0; i < h0.length; i++) {{
-                    sum += h0[i] * layers[1].weights[i][j];
-                }}
-                h1.push(relu(sum));
-            }}
-
-            // Layer 2: 16 -> 1 (Sigmoid)
-            let sumOut = layers[2].bias[0];
-            for (let i = 0; i < h1.length; i++) {{
-                sumOut += h1[i] * layers[2].weights[i][0];
-            }}
-            const prob = sigmoid(sumOut);
-            return prob;
-        }}
-
-        let latestAssessment = null;
-
-        function evaluatePatient() {{
-            const data = getFormData();
-            const prob = runAnnInference(data);
-            const isPos = prob >= 0.5;
-            const pct = (prob * 100).toFixed(1);
-
-            latestAssessment = {{ data, prob, isPos, pct, time: new Date().toLocaleString() }};
-
-            const resArea = document.getElementById('result-area');
-            const badgeTitle = document.getElementById('res-badge-title');
-            const headline = document.getElementById('res-headline');
-            const desc = document.getElementById('res-desc');
-            const scoreCard = document.getElementById('res-score-card');
-            const scoreVal = document.getElementById('res-score');
-            const scoreSub = document.getElementById('res-score-sub');
-
-            resArea.style.display = 'block';
-
-            if (isPos) {{
-                resArea.className = 'result-box result-high';
-                badgeTitle.innerText = '⚠️ Elevated Risk Detected';
-                badgeTitle.style.color = '#e11d48';
-                headline.innerText = 'Positive Stratification — Early Diabetes Risk Indicated';
-                headline.style.color = '#9f1239';
-                desc.innerText = 'The Artificial Neural Network model identified symptoms that strongly align with early diabetes profiles. Please note: This is an early screening assessment, not an official diagnosis. Discussing these results with a physician can help catch blood sugar imbalances early.';
-                scoreCard.className = 'result-score-badge badge-high';
-                scoreVal.innerText = pct + '%';
-                scoreVal.style.color = '#e11d48';
-                scoreSub.innerText = 'Positive Concordance';
-                scoreSub.style.color = '#9f1239';
-            }} else {{
-                resArea.className = 'result-box result-low';
-                badgeTitle.innerText = '✅ Normal / Low Risk Detected';
-                badgeTitle.style.color = '#059669';
-                headline.innerText = 'Negative Stratification — Low Early Diabetes Risk Profile';
-                headline.style.color = '#14532d';
-                desc.innerText = 'Your reported responses show minimal presence of classic diabetic hallmark signs. Continue with balanced nutrition, regular exercise, and routine annual checkups.';
-                scoreCard.className = 'result-score-badge badge-low';
-                scoreVal.innerText = (100 - parseFloat(pct)).toFixed(1) + '%';
-                scoreVal.style.color = '#059669';
-                scoreSub.innerText = 'Normal Concordance';
-                scoreSub.style.color = '#14532d';
-            }}
-
-            resArea.scrollIntoView({{ behavior: 'smooth' }});
-        }}
-
-        // Presets
-        function setFormValues(vals) {{
-            if (vals.Age) {{
-                document.getElementById('inp-age').value = vals.Age;
-                document.getElementById('age-val').innerText = vals.Age;
-            }}
-            for (let k in vals) {{
-                if (k === 'Age') continue;
-                const r = document.querySelector(`input[name="${{k}}"][value="${{vals[k]}}"]`);
-                if (r) r.checked = true;
-            }}
-        }}
-
-        function loadPreset(type) {{
-            if (type === 'high') {{
-                setFormValues({{
-                    Age: 52, Gender: 'Male', Obesity: 'Yes',
-                    Polyuria: 'Yes', Polydipsia: 'Yes', sudden_weight_loss: 'Yes', Polyphagia: 'Yes',
-                    weakness: 'Yes', visual_blurring: 'Yes', partial_paresis: 'Yes', muscle_stiffness: 'No',
-                    Irritability: 'Yes', delayed_healing: 'Yes', Genital_thrush: 'No', Itching: 'No', Alopecia: 'No'
-                }});
-            }} else if (type === 'healthy') {{
-                setFormValues({{
-                    Age: 28, Gender: 'Female', Obesity: 'No',
-                    Polyuria: 'No', Polydipsia: 'No', sudden_weight_loss: 'No', Polyphagia: 'No',
-                    weakness: 'No', visual_blurring: 'No', partial_paresis: 'No', muscle_stiffness: 'No',
-                    Irritability: 'No', delayed_healing: 'No', Genital_thrush: 'No', Itching: 'No', Alopecia: 'No'
-                }});
-            }} else if (type === 'female') {{
-                setFormValues({{
-                    Age: 44, Gender: 'Female', Obesity: 'No',
-                    Polyuria: 'Yes', Polydipsia: 'Yes', sudden_weight_loss: 'No', Polyphagia: 'No',
-                    weakness: 'Yes', visual_blurring: 'Yes', partial_paresis: 'No', muscle_stiffness: 'Yes',
-                    Irritability: 'No', delayed_healing: 'Yes', Genital_thrush: 'Yes', Itching: 'Yes', Alopecia: 'Yes'
-                }});
-            }} else if (type === 'senior') {{
-                setFormValues({{
-                    Age: 68, Gender: 'Male', Obesity: 'No',
-                    Polyuria: 'Yes', Polydipsia: 'No', sudden_weight_loss: 'Yes', Polyphagia: 'No',
-                    weakness: 'Yes', visual_blurring: 'Yes', partial_paresis: 'Yes', muscle_stiffness: 'Yes',
-                    Irritability: 'No', delayed_healing: 'Yes', Genital_thrush: 'No', Itching: 'Yes', Alopecia: 'No'
-                }});
-            }} else if (type === 'random') {{
-                const rnd = () => Math.random() > 0.5 ? 'Yes' : 'No';
-                setFormValues({{
-                    Age: Math.floor(25 + Math.random() * 50),
-                    Gender: Math.random() > 0.5 ? 'Male' : 'Female',
-                    Obesity: rnd(), Polyuria: rnd(), Polydipsia: rnd(), sudden_weight_loss: rnd(), Polyphagia: rnd(),
-                    weakness: rnd(), visual_blurring: rnd(), partial_paresis: rnd(), muscle_stiffness: rnd(),
-                    Irritability: rnd(), delayed_healing: rnd(), Genital_thrush: rnd(), Itching: rnd(), Alopecia: rnd()
-                }});
-            }} else if (type === 'clear') {{
-                setFormValues({{
-                    Age: 35, Gender: 'Male', Obesity: 'No',
-                    Polyuria: 'No', Polydipsia: 'No', sudden_weight_loss: 'No', Polyphagia: 'No',
-                    weakness: 'No', visual_blurring: 'No', partial_paresis: 'No', muscle_stiffness: 'No',
-                    Irritability: 'No', delayed_healing: 'No', Genital_thrush: 'No', Itching: 'No', Alopecia: 'No'
-                }});
-                document.getElementById('result-area').style.display = 'none';
-                return;
-            }}
-            evaluatePatient();
-        }}
-
-        function downloadSummary() {{
-            if (!latestAssessment) evaluatePatient();
-            const a = latestAssessment;
-            const text = `NEURODIAB PATIENT SCREENING SUMMARY
-Date: ${{a.time}}
-Evaluating Physician: Dr. Anbu Chelvan, MD
-
-PATIENT PROFILE:
-- Age: ${{a.data.Age}}
-- Biological Sex: ${{a.data.Gender}}
-- Obesity (BMI >= 30): ${{a.data.Obesity}}
-
-REPORTED SYMPTOMS:
-- Frequent Urination (Polyuria): ${{a.data.Polyuria}}
-- Excessive Thirst (Polydipsia): ${{a.data.Polydipsia}}
-- Sudden Weight Loss: ${{a.data.sudden_weight_loss}}
-- Constant Fatigue: ${{a.data.weakness}}
-- Extreme Hunger: ${{a.data.Polyphagia}}
-- Blurry Vision: ${{a.data.visual_blurring}}
-- Numbness/Tingling: ${{a.data.partial_paresis}}
-- Slow Wound Healing: ${{a.data.delayed_healing}}
-- Yeast Infection / Thrush: ${{a.data.Genital_thrush}}
-- Dry / Itchy Skin: ${{a.data.Itching}}
-- Muscle Stiffness: ${{a.data.muscle_stiffness}}
-- Hair Thinning: ${{a.data.Alopecia}}
-- Unusual Irritability: ${{a.data.Irritability}}
-
-NEURAL NETWORK RISK EVALUATION:
-- Stratification: ${{a.isPos ? 'ELEVATED EARLY DIABETES RISK' : 'NORMAL / LOW RISK'}}
-- ANN Risk Probability Score: ${{a.pct}}%
-
-RECOMMENDED QUESTIONS FOR YOUR DOCTOR:
-1. Do my reported symptoms suggest prediabetes or early diabetes?
-2. Should we order a Fasting Plasma Glucose (FPG) or HbA1c blood test?
-3. What diet, exercise, or lifestyle habits should I prioritize?
-
-DISCLAIMER: Automated preliminary risk screening only. Not a medical diagnosis.
-`;
-            const blob = new Blob([text], {{ type: 'text/plain' }});
-            const url = URL.createObjectURL(blob);
-            const link = document.createElement('a');
-            link.href = url;
-            link.download = `neurodiab_patient_summary_${{Date.now()}}.txt`;
-            link.click();
-            URL.revokeObjectURL(url);
-        }}
-
-        function confirmAppointment() {{
-            const name = document.getElementById('app-name').value;
-            const doc = document.getElementById('app-doc').value.split('(')[0].trim();
-            const date = document.getElementById('app-date').value;
-            const box = document.getElementById('app-confirm-msg');
-            box.style.display = 'block';
-            box.innerText = `✅ Consultation request confirmed for ${{name}} with ${{doc}} on ${{date}}! A calendar invite and reminder SMS have been scheduled.`;
-        }}
-
-        function loadSampleCohort() {{
-            const sampleData = [
-                {{ Age: 52, Gender: 'Male', Polyuria: 'Yes', Polydipsia: 'Yes', sudden_weight_loss: 'Yes' }},
-                {{ Age: 28, Gender: 'Female', Polyuria: 'No', Polydipsia: 'No', sudden_weight_loss: 'No' }},
-                {{ Age: 60, Gender: 'Male', Polyuria: 'Yes', Polydipsia: 'Yes', sudden_weight_loss: 'No' }},
-                {{ Age: 34, Gender: 'Male', Polyuria: 'No', Polydipsia: 'No', sudden_weight_loss: 'No' }},
-                {{ Age: 45, Gender: 'Female', Polyuria: 'Yes', Polydipsia: 'No', sudden_weight_loss: 'No' }},
-                {{ Age: 58, Gender: 'Female', Polyuria: 'Yes', Polydipsia: 'Yes', sudden_weight_loss: 'Yes' }},
-                {{ Age: 31, Gender: 'Male', Polyuria: 'No', Polydipsia: 'No', sudden_weight_loss: 'No' }},
-                {{ Age: 65, Gender: 'Male', Polyuria: 'Yes', Polydipsia: 'Yes', sudden_weight_loss: 'Yes' }},
-                {{ Age: 22, Gender: 'Female', Polyuria: 'No', Polydipsia: 'No', sudden_weight_loss: 'No' }},
-                {{ Age: 49, Gender: 'Male', Polyuria: 'Yes', Polydipsia: 'No', sudden_weight_loss: 'Yes' }},
-            ];
-
-            const tbody = document.getElementById('batch-tbody');
-            tbody.innerHTML = '';
-            let posCount = 0;
-
-            sampleData.forEach((row, idx) => {{
-                const fullPatient = {{
-                    Age: row.Age, Gender: row.Gender, Obesity: 'No',
-                    Polyuria: row.Polyuria, Polydipsia: row.Polydipsia, sudden_weight_loss: row.sudden_weight_loss,
-                    Polyphagia: row.Polyuria, weakness: 'No', visual_blurring: 'No', partial_paresis: 'No',
-                    muscle_stiffness: 'No', Irritability: 'No', delayed_healing: 'No', Genital_thrush: 'No',
-                    Itching: 'No', Alopecia: 'No'
-                }};
-                const prob = runAnnInference(fullPatient);
-                const isPos = prob >= 0.5;
-                if (isPos) posCount++;
-
-                const tr = document.createElement('tr');
-                tr.innerHTML = `
-                    <td>${{idx + 1}}</td>
-                    <td>${{row.Age}}</td>
-                    <td>${{row.Gender}}</td>
-                    <td>${{row.Polyuria}}</td>
-                    <td>${{row.Polydipsia}}</td>
-                    <td>${{row.sudden_weight_loss}}</td>
-                    <td>${{(prob * 100).toFixed(1)}}%</td>
-                    <td style="font-weight:700; color:${{isPos ? '#e11d48' : '#059669'}}">${{isPos ? 'Elevated Risk' : 'Normal'}}</td>
-                `;
-                tbody.appendChild(tr);
-            }});
-
-            document.getElementById('batch-tot').innerText = sampleData.length;
-            document.getElementById('batch-pos').innerText = posCount;
-            document.getElementById('batch-neg').innerText = sampleData.length - posCount;
-            document.getElementById('batch-results-area').style.display = 'block';
-        }}
-    </script>
+    // Init
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    document.getElementById('app-date').value = tomorrow.toISOString().split('T')[0];
+    renderSpecialistCard();
+    renderBenchChart();
+    evaluatePatient(false);
+  </script>
 </body>
 </html>
 """
 
-output_path = Path(r"C:\Users\ABARNI\.gemini\antigravity\scratch\Diabetes-Prediction-System\NeuroDiab_Portal.html")
-with open(output_path, "w", encoding="utf-8") as f:
-    f.write(html_content)
-
-print(f"Generated {output_path} successfully ({output_path.stat().st_size} bytes)")
+for target in [REPO / "index.html", REPO / "NeuroDiab_Portal.html"]:
+    target.write_text(html_content, encoding="utf-8")
+    print(f"Wrote {target.name}: {target.stat().st_size / 1024:.1f} KB")
