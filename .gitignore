@@ -1,9 +1,36 @@
+# Python bytecode & caches
 __pycache__/
 *.py[cod]
 *$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
 .venv/
 env/
 venv/
+ENV/
+
+# Node / web tooling & build caches
+node_modules/
+dist/
+build/
+.cache/
+
+# Environment variables & secrets (never commit)
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+*.pem
+*.key
+credentials.json
+
+# Temporary artifacts & logs
 *.joblib.tmp*
+*.log
+
+# OS metadata
 .DS_Store
 Thumbs.db
